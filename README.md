@@ -29,7 +29,7 @@ The basic model has no stall, no load limit and no pilot. The results describe t
 | [`code`](code) | Model, six ODE solvers written from scratch, Experiments 1 to 14, figures and 37 tests |
 | [`docs/paper.pdf`](docs/paper.pdf) | Paper (45 pages) |
 | [`docs/slides.pdf`](docs/slides.pdf) | Presentation (19 slides) |
-| [`game/index.html`](game/index.html) | PHUGOID ACE, a browser game built on the loop map. Download the file and open it. |
+| [`game/index.html`](game/index.html) | PHUGOID ACE, a browser game built on the loop map. [Play it here](https://volticify.github.io/ask21-phugoid/game/). |
 
 The paper calls the code folder `3_Code`.
 
