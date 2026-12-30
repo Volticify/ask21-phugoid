@@ -1,0 +1,37 @@
+Experiment 14: shooting method with an independent stopping rule in the pitch model (L/D = 34, ζ = 0.5, v_t = 25.0 m/s)
+Barba limit v_b(∞) = 44.98834407 m/s; closed form of Experiment 12d A = 142.29 m/s
+Independent stopping rule: bisection (hi-lo)/2 < 1e-09 m/s; secant |Δx| < 1e-09 m/s and |χ| < 1e-10
+Independent reference: brentq (xtol=1e-12, rtol=1e-13) + DOP853 (rtol=1e-12, atol=1e-14)
+Test solvers: DOP853 (Ω < 100) / Radau (Ω ≥ 100), rtol=1e-10, atol=1e-12
+Starting interval (does not use v_ref): [v_est - 2.35, v_est + 2.65] m/s
+
+Ω = 200.0 (Radau): v_b(Ω) = 45.6952549543 m/s | Δv = 0.7069 m/s | A/Ω estimate = 0.7114 m/s | Ω·Δv = 141.38 m/s
+  bisection                   :  34 integrations,  433756 f calls, last |v-v_ref| = 1.76e-10 m/s
+  secant, from the interval ends:   8 integrations,  104420 f calls, last |v-v_ref| = 7.82e-14 m/s
+  secant, from the A/Ω formula:   6 integrations,   75264 f calls, last |v-v_ref| = 8.53e-14 m/s
+  Savings ratio (f calls, bisection / A/Ω secant): 5.76×
+
+Ω = 100.0 (Radau): v_b(Ω) = 46.3886878372 m/s | Δv = 1.4003 m/s | A/Ω estimate = 1.4229 m/s | Ω·Δv = 140.03 m/s
+  bisection                   :  34 integrations,  369769 f calls, last |v-v_ref| = 1.14e-10 m/s
+  secant, from the interval ends:   8 integrations,   88471 f calls, last |v-v_ref| = 1.42e-14 m/s
+  secant, from the A/Ω formula:   6 integrations,   64343 f calls, last |v-v_ref| = 3.55e-14 m/s
+  Savings ratio (f calls, bisection / A/Ω secant): 5.75×
+
+Ω =  50.0 (DOP853): v_b(Ω) = 47.7387930820 m/s | Δv = 2.7504 m/s | A/Ω estimate = 2.8458 m/s | Ω·Δv = 137.52 m/s
+  bisection                   :  34 integrations,  197906 f calls, last |v-v_ref| = 5.72e-10 m/s
+  secant, from the interval ends:   8 integrations,   46372 f calls, last |v-v_ref| = 1.42e-14 m/s
+  secant, from the A/Ω formula:   6 integrations,   34986 f calls, last |v-v_ref| = 4.26e-14 m/s
+  Savings ratio (f calls, bisection / A/Ω secant): 5.66×
+
+Ω =  25.0 (DOP853): v_b(Ω) = 50.3103945994 m/s | Δv = 5.3221 m/s | A/Ω estimate = 5.6916 m/s | Ω·Δv = 133.05 m/s
+  bisection                   :  34 integrations,  126098 f calls, last |v-v_ref| = 5.15e-10 m/s
+  secant, from the interval ends:   7 integrations,   25811 f calls, last |v-v_ref| = 4.97e-14 m/s
+  secant, from the A/Ω formula:   7 integrations,   26027 f calls, last |v-v_ref| = 7.82e-14 m/s
+  Savings ratio (f calls, bisection / A/Ω secant): 4.84×
+
+[Radau ↔ DOP853 cross-check with independent secant runs (A/Ω start, rtol=1e-10, atol=1e-12)]
+  Ω = 100.0: v_Radau = 46.3886878372 (6 int, nfev 64343, all f calls 71321, 2.68 s) | v_DOP853 = 46.3886878372 (6 int, nfev 58146, 0.73 s) | |difference| = 7.82e-14 m/s
+  Ω = 200.0: v_Radau = 45.6952549543 (6 int, nfev 75264, all f calls 86315, 3.23 s) | v_DOP853 = 45.6952549543 (6 int, nfev 99582, 1.23 s) | |difference| = 7.11e-14 m/s
+
+Summary: for all Ω, the secant method started from the A/Ω estimate needed 4.84–5.76 times fewer f calls than bisection.
+Note: the nfev counter reported by SciPy for Radau does not include the finite-difference calls for the Jacobian; 'all f calls' does.

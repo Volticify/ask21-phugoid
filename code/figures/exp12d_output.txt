@@ -1,0 +1,16 @@
+f_L'(α0) = 9.39928 1/rad,  f_D'(α0) = 0.27717 1/rad,  1/(L/D) = 0.029412
+Analytic (ε = 0): lift 135.67, drag -10.49, total 125.18 m/s
+Closed form: A0 = 125.177, A1 = 581.86 m/s, K = 0.4470810;  L/D = 34: A ≈ A0 + A1 ε = 142.29 m/s
+drag-free (ε = 0): v_b(Ω = ∞) = 43.301270 m/s,  shift coefficient A = 125.18 m/s
+ASK 21 (L/D = 34): v_b(Ω = ∞) = 44.988344 m/s,  shift coefficient A = 142.82 m/s
+
+Shift of the quasi-steady model at finite Ω (Ω·Δv, m/s):
+  Ω =    50: Δv = 3.4227 m/s,  Ω·Δv = 171.13
+  Ω =   200: Δv = 0.7447 m/s,  Ω·Δv = 148.94
+  Ω =  2000: Δv = 0.0717 m/s,  Ω·Δv = 143.40
+
+Sensitivity to ζ and α0 (L/D = 34, A):
+  ζ = 0.3: A = 85.69 m/s
+  ζ = 0.7: A = 199.94 m/s
+  α0 = 4.0°: A = 216.25 m/s
+  α0 = 8.0°: A = 104.50 m/s

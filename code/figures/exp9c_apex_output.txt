@@ -1,0 +1,30 @@
+Experiment 9c (continued): largest v_min between the boundaries (v*), L/D = 34, θ0 = 0
+experiments/exp9c_apex_intervals.py (v0 = 30–200 m/s, 0.2 m/s grid + bounded search, DOP853 rtol 1e-11):
+number of local peaks on the coarse grid: 11
+  v0 =   46.718 m/s   largest v_min = 3.3011 m/s
+  v0 =   51.222 m/s   largest v_min = 3.3011 m/s
+  v0 =   56.942 m/s   largest v_min = 3.3011 m/s
+  v0 =   64.254 m/s   largest v_min = 3.3011 m/s
+  v0 =   73.541 m/s   largest v_min = 3.3011 m/s
+  v0 =   85.210 m/s   largest v_min = 3.3011 m/s
+  v0 =   99.715 m/s   largest v_min = 3.3011 m/s
+  v0 =  117.586 m/s   largest v_min = 3.3011 m/s
+  v0 =  139.457 m/s   largest v_min = 3.3011 m/s
+  v0 =  166.087 m/s   largest v_min = 3.3011 m/s
+  v0 =  198.396 m/s   largest v_min = 3.3011 m/s
+
+experiments/exp9c_apex_constant.py (first-order estimate v* ≈ ε·I·v_t, I = √3·ϖ):
+ L/D    v* (m/s)   1st order εIv_t    ratio    κ = (v*/v_t − Iε)/ε²
+  15    7.18446     7.56922         0.94917    -3.4629
+  25    4.44900     4.54153         0.97963    -2.3133
+  34    3.30106     3.33936         0.98853    -1.7711
+  50    2.25830     2.27077         0.99451    -1.2466
+ 100    1.13377     1.13538         0.99858    -0.6455
+ 200    0.56749     0.56769         0.99964    -0.3284
+ 400    0.28382     0.28385         0.99991    -0.1666
+κ goes to zero linearly in ε: each time L/D doubles, the difference becomes about 8 times smaller, so it is O((L/D)^-3).
+
+Explanation: attempt n passes to the left of the zero-speed point with speed a, and attempt n+1 passes to its right with speed b.
+The turn between them raises C = z cosθ − z³/3 by ΔC = 2Iε (the integral of Experiment 11). Since C_left ≈ −a and C_right ≈ b, b ≈ 2Iε − a.
+v_min = min(a, b) is largest when a = b: v* ≈ Iε·v_t = √3·ϖ·v_t/(L/D) = 2c/(L/D). The passage from a to b is the same for every n,
+so v* is the same in every interval between boundaries.

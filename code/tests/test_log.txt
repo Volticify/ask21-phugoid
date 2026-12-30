@@ -1,0 +1,59 @@
+Python 3.13.9, numpy 2.3.5, scipy 1.16.3, matplotlib 3.10.6, pytest 8.4.2
+26 December 2026
+
+> python experiments/run_all.py --verify
+=== Fast numerical check (Experiments 9–14) ===
+  [PASS] c₁ = (√3/2)·ϖ·v_t: 56.7692 m/s (expected ≈ 56.769)
+  [PASS] ASK 21 v_{b,1}: 44.988344 m/s
+  [PASS] ASK 21 v_{b,2}: 49.063250 m/s
+  [PASS] ASK 21 v_{b,3}: 54.188363 m/s
+  [PASS] 1st-order error (n=1): |error| = 0.0174 m/s
+  [PASS] 2nd-order error (n=1): |error| = 0.0009 m/s
+  [PASS] High-speed exponent law (n=3..10): min=0.99485, max=0.99999, max|deviation|=0.00515 (e^4πε=1.44715)
+  [PASS] Experiment 13 secant (n=1): 6 integrations, |v - v_ref| = 2.27e-13 m/s
+  [PASS] Experiment 14 pitch shooting (Ω=50, DOP853): v_b(50)=47.73879308 m/s, 6 integrations, |v-v_ref|=4.26e-14
+  [PASS] Experiment 14 pitch shooting (Ω=100, Radau): v_b(100)=46.38868784 m/s, 6 integrations, |v-v_ref|=3.55e-14
+  [PASS] Experiment 14 Ω=100 Radau↔DOP853 cross-check: |Radau-DOP853| = 7.82e-14 m/s
+  [PASS] Experiment 12e finite-time exponent (Ω=8: looping > 0, glide < 0): looping λ₁=+0.01827 s⁻¹, glide λ₁=-0.00702 s⁻¹
+
+Total: 12/12 passed.
+
+> python -m pytest tests/ -v
+tests/test_model.py::test_trim_without_drag_is_equilibrium PASSED
+tests/test_model.py::test_trim_with_drag_only_slows_down PASSED
+tests/test_model.py::test_steady_glide_is_equilibrium PASSED
+tests/test_model.py::test_vertical_dive PASSED
+tests/test_model.py::test_period_matches_notebook_example PASSED
+tests/test_model.py::test_low_speed_warns_and_lipschitz_ratio_blows_up PASSED
+tests/test_model.py::test_zero_speed_raises PASSED
+tests/test_methods.py::test_fixed_step_orders PASSED
+tests/test_methods.py::test_rkf45_meets_tolerance PASSED
+tests/test_methods.py::test_cartesian_form_matches_polar_form PASSED
+tests/test_methods.py::test_invariants_have_zero_rate_without_drag PASSED
+tests/test_methods.py::test_implicit_midpoint_order_and_energy PASSED
+tests/test_methods.py::test_projection_keeps_both_invariants PASSED
+tests/test_methods.py::test_invariant_gradients_match_finite_differences PASSED
+tests/test_methods.py::test_solver_step_and_parameter_guards PASSED
+tests/test_new_results.py::test_lemniscate_c1_coefficient PASSED
+tests/test_new_results.py::test_ask21_loop_boundaries_and_formulas PASSED
+tests/test_new_results.py::test_high_speed_exponential_law PASSED
+tests/test_new_results.py::test_barba_shooting_secant_fast_convergence PASSED
+tests/test_new_results.py::test_pitch_model_shooting_all_omegas[200.0-45.69525495] PASSED
+tests/test_new_results.py::test_pitch_model_shooting_all_omegas[100.0-46.38868784] PASSED
+tests/test_new_results.py::test_pitch_model_shooting_all_omegas[50.0-47.73879308] PASSED
+tests/test_new_results.py::test_pitch_model_shooting_all_omegas[25.0-50.3103946] PASSED
+tests/test_new_results.py::test_pitch_model_shooting_matches_shift_law PASSED
+tests/test_new_results.py::test_chaotic_tumbling_lyapunov_sign PASSED
+tests/test_new_results.py::test_shooting_error_guards PASSED
+tests/test_new_results.py::test_chaotic_tumbling_pw5_and_poincare_filter PASSED
+tests/test_new_results.py::test_benettin_glide_calibration_matches_jacobian PASSED
+tests/test_new_results.py::test_exp14_independent_bracket_and_radau_dop853_agreement PASSED
+tests/test_new_results.py::test_backward_run_stops_at_the_last_boundary PASSED
+tests/test_new_results.py::test_omega_zero_turns_at_the_initial_rate[None] PASSED
+tests/test_new_results.py::test_omega_zero_turns_at_the_initial_rate[0.0] PASSED
+tests/test_new_results.py::test_loop_counters_agree_on_the_counting_cut PASSED
+tests/test_new_results.py::test_loop_count_formula_just_beside_the_second_boundary PASSED
+tests/test_new_results.py::test_exp13_never_sees_the_reference PASSED
+tests/test_new_results.py::test_outcome_needs_a_settled_speed PASSED
+tests/test_new_results.py::test_period_two_looping_is_not_labelled_chaotic PASSED
+37 passed

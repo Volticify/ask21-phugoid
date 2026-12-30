@@ -1,0 +1,35 @@
+Experiment 12e: Poincaré return map and Lyapunov exponent of the sustained-looping regime (L/D = 34, v_t = 25.0 m/s)
+Poincaré section Σ: smooth event w_y = 0 (w_y: - -> + crossing), then the filter w_x > 0; τ ∈ [120, 700].
+Benettin λ₁: τ_trans = 160, Δτ = 2.0, d₀ = 1e-7, DOP853 (rtol=1e-10, atol=1e-12).
+
+[Soft pitch: Ω = 8.0, ζ = 0.50, v₀ = 55 m/s]
+  number of Σ crossings = 84 | v_bot range = [50.85, 69.19] m/s | mean = 60.34, std = 5.46 m/s
+  λ₁ (N=200, 400τ)  = +0.03887 | λ₁ (1/s) = +0.01525 -> POSITIVE FINITE-TIME EXPONENT
+  λ₁ (N=400, 800τ)  = +0.04361 | λ₁ (1/s) = +0.01711 -> POSITIVE FINITE-TIME EXPONENT
+  λ₁ (N=800, 1600τ) = +0.03908 | λ₁ (1/s) = +0.01533 -> POSITIVE FINITE-TIME EXPONENT
+  Check with another initial speed (v₀ = 60 m/s, N=200): λ₁ = +0.04175 | λ₁ (1/s) = +0.01638 -> POSITIVE FINITE-TIME EXPONENT
+
+[Benettin sensitivity check: Ω = 8.0, ζ = 0.50, v₀ = 55 m/s, 400 τ in total]
+  d₀ = 1e-6, Δτ = 2.0     : λ₁ = +0.03887 | λ₁ (1/s) = +0.01525 -> POSITIVE FINITE-TIME EXPONENT
+  d₀ = 1e-8, Δτ = 2.0     : λ₁ = +0.03875 | λ₁ (1/s) = +0.01521 -> POSITIVE FINITE-TIME EXPONENT
+  d₀ = 1e-7, Δτ = 1.0     : λ₁ = +0.03887 | λ₁ (1/s) = +0.01525 -> POSITIVE FINITE-TIME EXPONENT
+  rtol=1e-11, atol=1e-13  : λ₁ = +0.03949 | λ₁ (1/s) = +0.01550 -> POSITIVE FINITE-TIME EXPONENT
+
+[PW-5 match: Ω = 6.1078, ζ = 0.4408, v₀ = 55 m/s]
+  number of Σ crossings = 79 | v_bot range = [49.60, 72.07] m/s | mean = 60.43, std = 6.80 m/s
+  λ₁ (dimensionless) = +0.04836 | λ₁ (1/s) = +0.01898 -> POSITIVE FINITE-TIME EXPONENT
+
+[Counterexample: Ω = 6.0, ζ = 0.50, v₀ = 55 m/s, transient τ < 500 discarded]
+  number of Σ crossings = 59 | v_bot takes turns between 64.265 and 72.725 m/s; largest |v_bot,k+2 − v_bot,k| = 8.4e-05 m/s (period-2 cycle)
+  λ₁ (dimensionless) = +0.00331 | λ₁ (1/s) = +0.00130 -> CLOSE TO ZERO
+
+[Stable glide equilibrium and calibration with the Jacobian: Ω = 8.0, ζ = 0.50, v₀ = 30 m/s]
+  Benettin λ₁ (dimensionless) = -0.01961 | λ₁ (1/s) = -0.00769 -> NEGATIVE FINITE-TIME EXPONENT
+  Linear phugoid Re(μ) = -0.02037 | Re(μ) (1/s) = -0.00799 | |λ₁ − Re(μ)| = 0.00076 (||f(s_eq)|| = 3.33e-16)
+  Full phugoid eigenvalue μ = -0.02037 +0.95523i (dimensionless)
+
+[Long-horizon check: Ω = 8.0, ζ = 0.50, τ ∈ [0, 3000] (≈ 2.12 h)]
+  w_x > 0 crossings in the last quarter (τ ∈ [2250, 3000]): v₀=52: 109, v₀=55: 110, v₀=60: 109, v₀=65: 109, v₀=70: 109
+  Number of trajectories that keep looping: 5/5
+
+Result: at Ω = 8.0, λ₁ > 0 was found for N = 200..800 and in all sensitivity checks; over the horizon τ = 3000, 5/5 trajectories kept looping; in the stable glide the Benettin λ₁ agreed with the linear Jacobian Re(μ) to within 0.00076. At Ω = 6.0, ζ = 0.50 the looping is periodic, so sustained looping is not chaotic at every setting.

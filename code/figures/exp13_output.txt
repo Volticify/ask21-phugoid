@@ -1,0 +1,25 @@
+Experiment 13: shooting method in the Barba model, L/D = 34
+Starting interval v2 ± 2.5 m/s; stopping rules: bisection half-width < 1e-10 m/s; secant |Δv| < 1e-10 m/s and |g| < 1e-11
+
+n = 1: reference boundary 44.9883440736 m/s; 1st order 44.9710, 2nd order 44.9874
+  bisection                          :  37 integrations,   24353 f calls, |v - v_ref| = 4.2e-11 m/s
+  secant, from the interval ends     :   8 integrations,    5056 f calls, |v - v_ref| = 2.2e-13 m/s
+  secant, from the 1st-order formula :   6 integrations,    3978 f calls, |v - v_ref| = 2.2e-13 m/s
+  secant, from the 2nd-order formula :   6 integrations,    3930 f calls, |v - v_ref| = 2.2e-13 m/s
+  for comparison, one backward spiral run stopped at boundary 1: 521 f calls
+
+n = 2: reference boundary 49.0632497567 m/s; 1st order 48.3103, 2nd order 48.9427
+  bisection                          :  37 integrations,   62300 f calls, |v - v_ref| = 2.1e-13 m/s
+  secant, from the interval ends     :   8 integrations,   13348 f calls, |v - v_ref| = 1.1e-12 m/s
+  secant, from the 1st-order formula :   7 integrations,   11816 f calls, |v - v_ref| = 1.0e-12 m/s
+  secant, from the 2nd-order formula :   6 integrations,   10068 f calls, |v - v_ref| = 9.8e-13 m/s
+  for comparison, one backward spiral run stopped at boundary 2: 1508 f calls
+
+n = 3: reference boundary 54.1883634779 m/s; 1st order 51.6497, 2nd order 53.5139
+  bisection                          :  37 integrations,   96623 f calls, |v - v_ref| = 7.4e-11 m/s
+  secant, from the interval ends     :   7 integrations,   18317 f calls, |v - v_ref| = 3.7e-12 m/s
+  secant, from the 1st-order formula :   8 integrations,   20932 f calls, |v - v_ref| = 3.6e-12 m/s
+  secant, from the 2nd-order formula :   7 integrations,   18293 f calls, |v - v_ref| = 3.5e-12 m/s
+  for comparison, one backward spiral run stopped at boundary 3: 2387 f calls
+
+Bisection needs 5.3–6.2 times as many f calls as the secant method from the 2nd-order formula.

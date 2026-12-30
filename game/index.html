@@ -1,0 +1,3233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHUGOID ACE: ASK 21, On the Edge of the Spiral</title>
+  <link rel="icon" href="data:," />
+  <style>
+:root {
+  --navy: #0c2338;
+  --navy-soft: rgba(12, 35, 56, 0.86);
+  --sky: #1e6fa8;
+  --cyan: #38bdf8;
+  --gold: #f59e0b;
+  --gold-bright: #fde047;
+  --coral: #ef4444;
+  --emerald: #10b981;
+  --text: #f1f5f9;
+  --muted: #cbd5e1;
+  --border: rgba(255, 255, 255, 0.16);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b2540;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* HUD */
+#hud {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-chip {
+  background: var(--navy-soft);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22);
+}
+
+.mode-chip {
+  background: linear-gradient(135deg, #0f4c75, #1e6fa8);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.goal-chip {
+  color: var(--gold-bright);
+}
+
+.score-chip span {
+  color: var(--cyan);
+}
+
+.runway-chip {
+  color: #a7f3d0;
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.brake-chip {
+  background: linear-gradient(135deg, #ea580c, #dc2626);
+  border-color: rgba(254, 215, 170, 0.65);
+  color: #fff;
+}
+
+.combo-chip {
+  background: linear-gradient(135deg, #d97706, #ef4444);
+  animation: pulseCombo 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes pulseCombo {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+.hud-telemetry {
+  background: var(--navy-soft);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 5px 12px;
+  gap: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+
+.gauge {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.g-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  margin-right: 2px;
+}
+
+.g-val {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #f8fafc;
+}
+
+.g-val.accent {
+  color: var(--gold-bright);
+}
+
+.g-val.warn {
+  color: #fb923c;
+}
+
+.g-val.danger {
+  color: #f87171;
+  animation: pulseCombo 0.55s ease-in-out infinite alternate;
+}
+
+.g-unit {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.gauge-trim {
+  align-items: center;
+}
+
+.trim-bar {
+  width: 52px;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+#trimFill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #34d399);
+  transition: width 0.08s linear;
+}
+
+#trimFill.cooldown {
+  background: linear-gradient(90deg, #f59e0b, #ef4444) !important;
+  animation: pulseCombo 0.35s ease-in-out infinite alternate;
+}
+
+.icon-btn.fair {
+  background: linear-gradient(135deg, #059669, #10b981);
+  border-color: rgba(167, 243, 208, 0.7);
+  color: #052e16;
+}
+
+.icon-btn {
+  background: var(--navy-soft);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.icon-btn:hover {
+  background: rgba(30, 111, 168, 0.9);
+  transform: translateY(-1px);
+}
+
+.icon-btn.active {
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  border-color: rgba(125, 211, 252, 0.65);
+  color: #fff;
+}
+
+.icon-btn.soft {
+  opacity: 0.65;
+}
+
+/* Launch hint */
+#launchHint {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 9;
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+}
+
+#launchHint.sandbox-active {
+  left: 20px;
+  transform: none;
+  text-align: left;
+  max-width: calc(100vw - 364px);
+}
+
+/* Flight hints */
+#flightCue {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9;
+  pointer-events: none;
+  background: rgba(10, 28, 46, 0.86);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(125, 211, 252, 0.38);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #f8fafc;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  white-space: nowrap;
+}
+
+#flightCue.warn {
+  border-color: rgba(251, 146, 60, 0.72);
+  color: #fed7aa;
+}
+
+#flightCue.good {
+  border-color: rgba(52, 211, 153, 0.65);
+  color: #a7f3d0;
+}
+
+#app.touch-mode #sandboxPanel {
+  bottom: 76px;
+}
+
+#app.touch-mode #flightCue {
+  bottom: 76px;
+}
+
+/* Touch controls */
+#touchControls {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 12;
+}
+
+.tc-group {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.tc-btn {
+  background: rgba(10, 28, 46, 0.85);
+  backdrop-filter: blur(8px);
+  color: var(--text);
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
+
+.tc-btn.active {
+  background: rgba(14, 165, 233, 0.9);
+  border-color: #fff;
+}
+
+.tc-btn.tc-brake {
+  border-color: rgba(251, 146, 60, 0.6);
+  color: #fed7aa;
+}
+
+.tc-btn.tc-brake.active {
+  background: linear-gradient(135deg, #ea580c, #dc2626);
+  color: #fff;
+}
+
+.hint-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(10, 28, 46, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.hint-pill .sep {
+  opacity: 0.45;
+}
+
+.badge {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: #1e6fa8;
+  color: #fff;
+}
+
+.badge.loop1 { background: #d97706; }
+.badge.loop2 { background: #ea580c; }
+.badge.loop3 { background: #dc2626; }
+
+.hint-sub {
+  margin-top: 7px;
+  font-size: 12px;
+  color: #e2e8f0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+/* Sandbox panel */
+#sandboxPanel {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  width: 324px;
+  background: rgba(10, 28, 46, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  border-radius: 16px;
+  padding: 12px;
+  z-index: 11;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.sb-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sb-header h3 {
+  font-size: 13px;
+  color: var(--cyan);
+}
+
+.sb-note {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+#spiralCanvas {
+  width: 100%;
+  height: 224px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  display: block;
+  background: #071929;
+  touch-action: none;
+}
+
+.sb-controls {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.sb-controls.locked {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.sb-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #e2e8f0;
+}
+
+.sb-controls label.sb-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.sb-controls label.disabled {
+  opacity: 0.45;
+}
+
+.sb-controls input[type="range"] {
+  accent-color: var(--cyan);
+  width: 100%;
+}
+
+.sb-hint {
+  font-size: 11px;
+  color: var(--gold-bright);
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
+/* Overlays */
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 35%, rgba(14, 52, 84, 0.62), rgba(6, 18, 32, 0.84));
+  backdrop-filter: blur(4px);
+  z-index: 20;
+  padding: 20px;
+}
+
+.menu-card, .result-card {
+  width: min(880px, 100%);
+  max-height: 94vh;
+  overflow-y: auto;
+  background: rgba(11, 31, 50, 0.94);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  border-radius: 22px;
+  padding: 30px 34px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+.menu-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--gold-bright);
+  margin-bottom: 8px;
+}
+
+.menu-title {
+  font-size: 46px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  background: linear-gradient(120deg, #ffffff 10%, #7dd3fc 55%, #fde047 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1.05;
+}
+
+.menu-subtitle {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.mode-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 18px 14px;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.mode-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--cyan);
+  background: rgba(30, 111, 168, 0.28);
+}
+
+.mc-icon {
+  font-size: 28px;
+}
+
+.mc-title {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.mc-desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.mc-desc small {
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.level-strip {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.lvl-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 8px 4px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.lvl-btn:hover {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: var(--cyan);
+}
+
+.lvl-btn.done {
+  border-color: rgba(16, 185, 129, 0.7);
+  background: rgba(16, 185, 129, 0.18);
+}
+
+.lvl-btn span {
+  display: block;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu-footer {
+  margin-top: 18px;
+  font-size: 12px;
+  color: #cbd5e1;
+  opacity: 0.9;
+}
+
+.result-card {
+  width: min(500px, 100%);
+}
+
+.res-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: var(--emerald);
+  color: #052e16;
+  margin-bottom: 10px;
+}
+
+.res-badge.fail {
+  background: var(--coral);
+  color: #fff;
+}
+
+.result-card h2 {
+  font-size: 30px;
+  margin-bottom: 6px;
+}
+
+.result-card p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.res-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.stat-box {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.stat-box .sl {
+  font-size: 10px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.stat-box .sv {
+  font-size: 20px;
+  font-weight: 800;
+  margin-top: 2px;
+  color: var(--gold-bright);
+}
+
+.res-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.primary-btn, .secondary-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, #0ea5e9, #10b981);
+  color: #062135;
+}
+
+.secondary-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.primary-btn:hover, .secondary-btn:hover {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 820px) {
+  .mode-grid { grid-template-columns: 1fr; }
+  .level-strip { grid-template-columns: repeat(4, 1fr); }
+  #sandboxPanel { width: 260px; }
+  #launchHint.sandbox-active {
+    left: 12px;
+    bottom: auto;
+    top: 150px;
+    max-width: calc(100vw - 296px);
+  }
+  #launchHint.sandbox-active .hint-pill { flex-wrap: wrap; border-radius: 16px; }
+}
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top HUD (in game) -->
+    <header id="hud" class="hidden">
+      <div class="hud-group hud-left">
+        <div class="hud-chip mode-chip" id="hudMode">MISSION 1/8</div>
+        <div class="hud-chip goal-chip" id="hudGoal">Rings 0/3</div>
+        <div class="hud-chip runway-chip hidden" id="hudRunway">Runway: —</div>
+        <div class="hud-chip score-chip">SCORE: <span id="hudScore">0</span></div>
+        <div class="hud-chip combo-chip hidden" id="hudCombo">1× LOOP</div>
+        <div class="hud-chip brake-chip hidden" id="hudBrake">BRAKE</div>
+      </div>
+
+      <div class="hud-group hud-telemetry">
+        <div class="gauge">
+          <span class="g-label">SPEED v</span>
+          <span class="g-val" id="hudV">0.0</span><span class="g-unit">m/s</span>
+        </div>
+        <div class="gauge">
+          <span class="g-label">HEIGHT y</span>
+          <span class="g-val" id="hudY">0</span><span class="g-unit">m</span>
+        </div>
+        <div class="gauge">
+          <span class="g-label">ANGLE θ</span>
+          <span class="g-val" id="hudTh">0°</span>
+        </div>
+        <div class="gauge">
+          <span class="g-label">LOOPS</span>
+          <span class="g-val accent" id="hudLoops">0</span>
+        </div>
+        <div class="gauge">
+          <span class="g-label">v_min</span>
+          <span class="g-val" id="hudVmin">—</span>
+        </div>
+        <div class="gauge gauge-trim">
+          <span class="g-label">TRIM</span>
+          <div class="trim-bar"><div id="trimFill"></div></div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btnGhost" class="icon-btn" title="Euler ghost glider next to RK4 (G)">G: Ghost</button>
+        <button id="btnEulerStep" class="icon-btn" title="Euler step: 0.05 s or 1/120 s (E)">E: Δt 0.05 s</button>
+        <button id="btnShake" class="icon-btn" title="Screen shake on/off">Shake</button>
+        <button id="btnMute" class="icon-btn" title="Sound on/off (M)">🔊</button>
+        <button id="btnRestart" class="icon-btn" title="Restart (R)">↻</button>
+        <button id="btnMenu" class="icon-btn" title="Main menu">Menu</button>
+      </div>
+    </header>
+
+    <!-- Live launch hint -->
+    <div id="launchHint" class="hidden">
+      <div class="hint-pill">
+        <span id="hintSpeed">v₀ = 35.0 m/s</span>
+        <span class="sep">•</span>
+        <span id="hintAngle">θ₀ = 0°</span>
+        <span class="sep">•</span>
+        <span id="hintRegime" class="badge">Glide</span>
+      </div>
+      <div class="hint-sub" id="hintTask"></div>
+      <div class="hint-sub">Drag from the glider and release to launch (or <b>Space</b>) • In flight: <b>W/↑</b> nose up, <b>S/↓</b> nose down, <b>Shift</b> airbrake</div>
+    </div>
+
+    <!-- Hints during the flight -->
+    <div id="flightCue" class="hidden">
+      <span id="flightCueText"></span>
+    </div>
+
+    <!-- Touch controls (shown on touch screens) -->
+    <div id="touchControls" class="hidden" aria-label="Touch flight controls">
+      <div class="tc-group">
+        <button id="btnTouchUp" class="tc-btn" type="button">↑ Nose</button>
+        <button id="btnTouchDown" class="tc-btn" type="button">↓ Nose</button>
+      </div>
+      <div class="tc-group">
+        <button id="btnTouchBrake" class="tc-btn tc-brake" type="button">Brake (Shift)</button>
+      </div>
+    </div>
+
+    <!-- Sandbox panel (bottom right) -->
+    <aside id="sandboxPanel" class="hidden">
+      <div class="sb-header">
+        <h3>Velocity plane (v_x, v_y)</h3>
+        <span class="sb-note">Spiral backward from zero speed</span>
+      </div>
+      <canvas id="spiralCanvas" width="300" height="240"></canvas>
+      <div class="sb-controls">
+        <label>L/D (glide ratio): <b id="sbLDVal">34</b>
+          <input type="range" id="sbLD" min="10" max="100" step="1" value="34" />
+        </label>
+        <label class="sb-check">
+          <input type="checkbox" id="sbPitchToggle" /> Pitch dynamics (Experiment 12)
+        </label>
+        <label id="sbOmegaRow" class="disabled">Ω (pitch stiffness): <b id="sbOmegaVal">8</b>
+          <input type="range" id="sbOmega" min="5" max="40" step="1" value="8" disabled />
+        </label>
+        <div class="sb-hint">Click any point of the velocity plane to launch the glider with that initial velocity.</div>
+      </div>
+    </aside>
+
+    <!-- Main menu -->
+    <div id="menuOverlay" class="overlay">
+      <div class="menu-card">
+        <div class="menu-eyebrow">MAT423E • ASK 21 PHUGOID MOTION (L/D = 34, v_t = 25 m/s)</div>
+        <h1 class="menu-title">PHUGOID ACE</h1>
+        <p class="menu-subtitle">On the edge of the spiral: a glider computed with RK4, the loop boundaries of the project and an Euler ghost</p>
+
+        <div class="mode-grid">
+          <button class="mode-card" id="startCampaign">
+            <span class="mc-icon">🏔️</span>
+            <span class="mc-title">Missions</span>
+            <span class="mc-desc">8 levels: rings, thermals, double loop, the spiral tightrope and soft pitch</span>
+          </button>
+          <button class="mode-card" id="startEndless">
+            <span class="mc-icon">∞</span>
+            <span class="mc-title">Endless Glide</span>
+            <span class="mc-desc">An endless valley with thermals and loop combos<br /><small id="highScoreBadge">Best: 0</small></span>
+          </button>
+          <button class="mode-card" id="startSandbox">
+            <span class="mc-icon">🌀</span>
+            <span class="mc-title">Spiral Sandbox</span>
+            <span class="mc-desc">Click a point on the velocity plane, set L/D and Ω, and watch the Euler ghost</span>
+          </button>
+        </div>
+
+        <div class="level-strip" id="levelStrip"></div>
+
+        <div class="menu-footer">
+          <span><b>Loop boundaries (L/D = 34, horizontal launch):</b> 1 loop from 44.99 m/s • 2 loops from 49.06 m/s • 3 loops from 54.19 m/s</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result screen -->
+    <div id="resultOverlay" class="overlay hidden">
+      <div class="result-card">
+        <div class="res-badge" id="resBadge">MISSION COMPLETE</div>
+        <h2 id="resTitle">Perfect Landing!</h2>
+        <p id="resDesc">You used the phugoid curve well.</p>
+        <div class="res-stats" id="resStats"></div>
+        <div class="res-actions">
+          <button class="primary-btn" id="resNext">Next mission</button>
+          <button class="secondary-btn" id="resRetry">Try again (R)</button>
+          <button class="secondary-btn" id="resMenu">Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * PHUGOID ACE: ASK 21, On the Edge of the Spiral
+   * Phugoid motion with drag, ASK 21 values (RK4, optional pitch dynamics)
+   * + Euler ghost glider (dt = 0.05 s) + 8 missions + endless mode + sandbox
+   * ========================================================================= */
+
+  const G = 9.81;
+  const VT = 25.0; // ASK 21 trim speed (m/s)
+  const KK = G / (VT * VT);
+  const DEFAULT_LD = 34.0;
+  const FIXED_DT = 1 / 120;
+  const EULER_DT = 0.05;
+
+  // Canvas
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const spiralCanvas = document.getElementById('spiralCanvas');
+  const sctx = spiralCanvas.getContext('2d');
+
+  // UI refs
+  const $ = id => document.getElementById(id);
+  const ui = {
+    hud: $('hud'),
+    hudMode: $('hudMode'),
+    hudGoal: $('hudGoal'),
+    hudRunway: $('hudRunway'),
+    hudScore: $('hudScore'),
+    hudCombo: $('hudCombo'),
+    hudBrake: $('hudBrake'),
+    hudV: $('hudV'),
+    hudY: $('hudY'),
+    hudTh: $('hudTh'),
+    hudLoops: $('hudLoops'),
+    hudVmin: $('hudVmin'),
+    trimFill: $('trimFill'),
+    btnGhost: $('btnGhost'),
+    btnEulerStep: $('btnEulerStep'),
+    btnShake: $('btnShake'),
+    btnMute: $('btnMute'),
+    btnRestart: $('btnRestart'),
+    btnMenu: $('btnMenu'),
+    launchHint: $('launchHint'),
+    hintSpeed: $('hintSpeed'),
+    hintAngle: $('hintAngle'),
+    hintRegime: $('hintRegime'),
+    flightCue: $('flightCue'),
+    flightCueText: $('flightCueText'),
+    app: $('app'),
+    touchControls: $('touchControls'),
+    btnTouchUp: $('btnTouchUp'),
+    btnTouchDown: $('btnTouchDown'),
+    btnTouchBrake: $('btnTouchBrake'),
+    sandboxPanel: $('sandboxPanel'),
+    sbControls: document.querySelector('#sandboxPanel .sb-controls'),
+    sbLD: $('sbLD'),
+    sbLDVal: $('sbLDVal'),
+    sbPitchToggle: $('sbPitchToggle'),
+    sbOmegaRow: $('sbOmegaRow'),
+    sbOmega: $('sbOmega'),
+    sbOmegaVal: $('sbOmegaVal'),
+    menuOverlay: $('menuOverlay'),
+    levelStrip: $('levelStrip'),
+    highScoreBadge: $('highScoreBadge'),
+    resultOverlay: $('resultOverlay'),
+    resBadge: $('resBadge'),
+    resTitle: $('resTitle'),
+    resDesc: $('resDesc'),
+    resStats: $('resStats'),
+    resNext: $('resNext'),
+    resRetry: $('resRetry'),
+    resMenu: $('resMenu'),
+  };
+
+  /* ---------------- Sound (procedural Web Audio) ---------------- */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+      this.windGain = null;
+      this.windFilter = null;
+    }
+    unlock() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      try {
+        this.ctx = new AC();
+        // Wind noise
+        const bufSize = this.ctx.sampleRate * 2;
+        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+        const src = this.ctx.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        this.windFilter = this.ctx.createBiquadFilter();
+        this.windFilter.type = 'bandpass';
+        this.windFilter.frequency.value = 320;
+        this.windFilter.Q.value = 1.4;
+        this.windGain = this.ctx.createGain();
+        this.windGain.gain.value = 0;
+        src.connect(this.windFilter);
+        this.windFilter.connect(this.windGain);
+        this.windGain.connect(this.ctx.destination);
+        src.start();
+      } catch (_) {}
+    }
+    setWind(speed, active, braking = false) {
+      if (!this.ctx || !this.windGain) return;
+      const now = this.ctx.currentTime;
+      const safeSpeed = Number.isFinite(speed) ? Math.max(0, speed) : 0;
+      const brakeBoost = braking ? 0.025 : 0;
+      const target = this.muted || !active ? 0 : Math.min(0.095, (safeSpeed / 70) * 0.06 + brakeBoost);
+      this.windGain.gain.setTargetAtTime(target, now, 0.06);
+      const targetFreq = braking ? 520 + safeSpeed * 18 : 180 + safeSpeed * 14;
+      this.windFilter.frequency.setTargetAtTime(targetFreq, now, 0.07);
+      this.windFilter.Q.setTargetAtTime(braking ? 0.85 : 1.4, now, 0.08);
+    }
+    tone(freq, dur, type = 'sine', vol = 0.12, slideTo = null, delay = 0) {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+    ring(combo = 0) {
+      const base = 523.25 * Math.pow(1.06, Math.min(combo, 8));
+      this.tone(base, 0.16, 'triangle', 0.14);
+      this.tone(base * 1.5, 0.24, 'sine', 0.1, null, 0.06);
+    }
+    loop(n) {
+      const root = 392 * Math.pow(1.08, Math.min(n - 1, 5));
+      this.tone(root, 0.26, 'triangle', 0.14);
+      this.tone(root * 1.25, 0.28, 'triangle', 0.12, null, 0.07);
+      this.tone(root * 1.5, 0.38, 'sine', 0.13, null, 0.14);
+    }
+    star() {
+      [587, 784, 988, 1175].forEach((f, i) => this.tone(f, 0.26, 'sine', 0.1, null, i * 0.06));
+    }
+    launch(v) {
+      this.tone(180, 0.22, 'sawtooth', 0.06, 260 + v * 7);
+    }
+    land() {
+      this.tone(440, 0.3, 'triangle', 0.12);
+      this.tone(554.37, 0.35, 'sine', 0.1, null, 0.08);
+      this.tone(659.25, 0.5, 'sine', 0.12, null, 0.16);
+    }
+    crash() {
+      this.tone(140, 0.38, 'sawtooth', 0.16, 42);
+      this.tone(90, 0.42, 'square', 0.08, 30, 0.02);
+    }
+    vario(lift) {
+      if (this.muted || !this.ctx) return;
+      const f = Math.min(1100, 440 + Math.max(0, lift) * 52);
+      this.tone(f, 0.11, 'sine', 0.045);
+    }
+  }
+  const sfx = new SoundEngine();
+
+  /* ---------------- Aerodynamics and physics model ---------------- */
+  // Pitch model (same structure as model_pitch.py)
+  const AERO = {
+    a: 5.5,
+    alpha0: (6 * Math.PI) / 180,
+    stallSin: Math.sin((14 * Math.PI) / 180),
+    cd90: 2.0,
+    sharp: 60.0,
+    make(ld) {
+      const cl0 = 0.5 * this.a * Math.sin(2 * this.alpha0);
+      // Solve for C_D0 (short bisection)
+      let lo = 1e-5, hi = 0.2;
+      for (let i = 0; i < 48; i++) {
+        const m = 0.5 * (lo + hi);
+        const [cl, cd] = this.raw(this.alpha0, m, m / (cl0 * cl0));
+        if (cl / cd > ld) lo = m; else hi = m;
+      }
+      const cd0 = 0.5 * (lo + hi);
+      const k = cd0 / (cl0 * cl0);
+      const clTrim = this.raw(this.alpha0, cd0, k)[0];
+      return { cd0, k, clTrim };
+    },
+    raw(alpha, cd0, k) {
+      const s2 = Math.sin(2 * alpha);
+      const sa = Math.sin(alpha);
+      const x = -this.sharp * (Math.abs(sa) - this.stallSin);
+      const sig = 1 / (1 + Math.exp(Math.min(x, 700)));
+      const clAtt = 0.5 * this.a * s2;
+      const cl = (1 - sig) * clAtt + sig * 0.5 * this.cd90 * s2;
+      const cd = cd0 + (1 - sig) * k * clAtt * clAtt + sig * this.cd90 * sa * sa;
+      return [cl, cd];
+    },
+    ratios(alpha, p) {
+      const [cl, cd] = this.raw(alpha, p.cd0, p.k);
+      return [cl / p.clTrim, cd / p.clTrim];
+    },
+  };
+
+  function rhsCart(s, ld, extraDrag = 0, gustVx = 0, gustVy = 0) {
+    const vx = s[0], vy = s[1];
+    const rvx = vx - gustVx, rvy = vy - gustVy;
+    const v = Math.hypot(rvx, rvy);
+    const eps = 1 / ld + extraDrag;
+    return [
+      -KK * v * (rvy + eps * rvx),
+      -G + KK * v * (rvx - eps * rvy),
+      vx,
+      vy,
+    ];
+  }
+
+  function rhsPitch(s, aeroP, omega, zeta = 0.5, extraDrag = 0, gustVx = 0, gustVy = 0) {
+    // Dimensional: [vx, vy, theta_nose, q_rad_s, x, y]
+    const vx = s[0], vy = s[1], th = s[2], q = s[3];
+    const rvx = vx - gustVx, rvy = vy - gustVy;
+    const v = Math.hypot(rvx, rvy);
+    if (v < 1e-6) return [0, -G, q, 0, vx, vy];
+    const gamma = Math.atan2(rvy, rvx);
+    const alpha = th - gamma;
+    let [fl, fd] = AERO.ratios(alpha, aeroP);
+    fd += extraDrag;
+    const om = omega * (G / VT);
+    const z = v / VT;
+    const dq = -om * om * z * z * Math.sin(alpha - AERO.alpha0) - 2 * zeta * om * z * q;
+    return [
+      KK * v * (-fl * rvy - fd * rvx),
+      -G + KK * v * (fl * rvx - fd * rvy),
+      q,
+      dq,
+      vx,
+      vy,
+    ];
+  }
+
+  function rk4Step(s, h, f) {
+    const n = s.length;
+    const k1 = f(s);
+    const s2 = new Array(n);
+    for (let i = 0; i < n; i++) s2[i] = s[i] + 0.5 * h * k1[i];
+    const k2 = f(s2);
+    const s3 = new Array(n);
+    for (let i = 0; i < n; i++) s3[i] = s[i] + 0.5 * h * k2[i];
+    const k3 = f(s3);
+    const s4 = new Array(n);
+    for (let i = 0; i < n; i++) s4[i] = s[i] + h * k3[i];
+    const k4 = f(s4);
+    const out = new Array(n);
+    for (let i = 0; i < n; i++) out[i] = s[i] + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+    return out;
+  }
+
+  function eulerStep(s, h, f) {
+    const k = f(s);
+    return s.map((x, i) => x + h * k[i]);
+  }
+
+  // Spiral computed backward from zero speed (for the sandbox map)
+  function computeBackwardSpiral(ld) {
+    const eps = 1 / ld;
+    const pts = [];
+    let wx = 0, wy = 0;
+    const h = 0.012;
+    const steps = 6000;
+    const f = w => {
+      const r = Math.hypot(w[0], w[1]);
+      return [r * (w[1] + eps * w[0]), 1 - r * (w[0] - eps * w[1])];
+    };
+    let w = [wx, wy];
+    for (let i = 0; i < steps; i++) {
+      pts.push([w[0] * VT, w[1] * VT]);
+      w = rk4Step(w, h, f);
+      if (Math.hypot(w[0], w[1]) > 3.6) break;
+    }
+    return pts;
+  }
+
+  // Loop boundaries: where the backward spiral crosses the positive horizontal axis (wy = 0, wx > 0)
+  const spiralThreshCache = new Map();
+  function computeSpiralThresholds(ld, maxLoops = 30) {
+    const key = Math.round(ld);
+    if (spiralThreshCache.has(key)) {
+      return spiralThreshCache.get(key).slice(0, maxLoops);
+    }
+    const eps = 1 / ld;
+    const h = 0.004;
+    const f = w => {
+      const r = Math.hypot(w[0], w[1]);
+      return [r * (w[1] + eps * w[0]), 1 - r * (w[0] - eps * w[1])];
+    };
+    let w = [0, 0];
+    const out = [];
+    for (let i = 0; i < 25000; i++) {
+      const prev = w;
+      w = rk4Step(w, h, f);
+      if (i > 20 && ((prev[1] <= 0 && w[1] > 0) || (prev[1] >= 0 && w[1] < 0)) && w[0] > 0.05) {
+        const frac = -prev[1] / (w[1] - prev[1]);
+        const wx = prev[0] + frac * (w[0] - prev[0]);
+        out.push(wx * VT);
+        if (out.length >= maxLoops) break;
+      }
+      if (Math.hypot(w[0], w[1]) > 4.0) break;
+    }
+    spiralThreshCache.set(key, out);
+    return out;
+  }
+
+  function windAt(t) {
+    return windBase + (mode === 'campaign' && missionIdx === 5 ? Math.sin(t * 1.1) * 1.4 : 0);
+  }
+
+  function initialPitchQ(v, gamma) {
+    return ((v * v) / (VT * VT) - Math.cos(gamma)) * (G / VT) / Math.max(v / VT, 0.2);
+  }
+
+  // Quick forward RK4 loop prediction for launches with wind, an angle or pitch dynamics
+  function probePredictedLoops(v0, rad0) {
+    const vx = v0 * Math.cos(rad0);
+    const vy = v0 * Math.sin(rad0);
+    let s = pitchMode
+      ? [vx, vy, rad0 + AERO.alpha0, initialPitchQ(v0, rad0), 0, 120]
+      : [vx, vy, 0, 120];
+    const h = 0.04;
+    const aeroP = curAero;
+    let prevG = rad0;
+    let cum = 0;
+    let loops = 0;
+    let vMin = v0;
+    let last = 0;
+    for (let i = 0; i < (pitchMode ? 900 : 6000) && i - last < 1000; i++) { // stop 40 s after the last loop
+      const t = i * h;
+      const gx = windAt(t);
+      s = rk4Step(s, h, st =>
+        pitchMode
+          ? rhsPitch(st, aeroP, curOmega, 0.5, 0, gx, 0)
+          : rhsCart(st, curLD, 0, gx, 0)
+      );
+      if (!s.every(Number.isFinite)) break;
+      const nv = Math.hypot(s[0], s[1]);
+      vMin = Math.min(vMin, nv);
+      const g = Math.atan2(s[1], s[0]);
+      let d = g - prevG;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      prevG = g;
+      cum += d;
+      const nl = Math.floor(Math.abs(cum) / (Math.PI * 2));
+      if (nl > loops) { loops = nl; last = i; }
+    }
+    return { loops, vMin };
+  }
+
+  /* ---------------- The 8 missions ---------------- */
+  const MISSIONS = [
+    {
+      id: 1,
+      name: 'Glide',
+      title: '1. Glide Master',
+      desc: 'Collect the 3 gold rings and land softly on the runway in the valley.',
+      ld: 34,
+      pitch: false,
+      start: { x: 0, y: 58, vx: 32, vy: 0 },
+      runway: { x1: 740, x2: 1180, y: 36 },
+      reqRings: 3,
+      reqLoops: 0,
+      rings: [
+        { x: 131, y: 89, r: 24 },
+        { x: 275, y: 53, r: 24 },
+        { x: 405, y: 78, r: 24 },
+      ],
+      thermals: [],
+      wind: 0,
+      terrainAmp: 22,
+      defaultAim: { v: 32.0, deg: 0 },
+    },
+    {
+      id: 2,
+      name: 'First Loop',
+      title: '2. First Loop (v₀ ≥ 45.0 m/s)',
+      desc: 'Launch faster than the first loop boundary (44.99 m/s), make 1 full loop and land on the runway.',
+      ld: 34,
+      pitch: false,
+      start: { x: 0, y: 55, vx: 38.0, vy: 0 },
+      runway: { x1: 580, x2: 1020, y: 44 },
+      reqRings: 2,
+      reqLoops: 1,
+      rings: [
+        { x: 84, y: 156, r: 28 },
+        { x: 381, y: 52, r: 26 },
+      ],
+      thermals: [],
+      wind: 0,
+      terrainAmp: 24,
+      defaultAim: { v: 38.0, deg: -2 },
+    },
+    {
+      id: 3,
+      name: 'Thermal',
+      title: '3. Thermal Surfing',
+      desc: 'You start low. Aim up or climb in the thermals with W/↑, take the 3 rings and land on the high runway.',
+      ld: 34,
+      pitch: false,
+      start: { x: 0, y: 95, vx: 22.0, vy: 0 },
+      runway: { x1: 880, x2: 1320, y: 90 },
+      reqRings: 3,
+      reqLoops: 0,
+      rings: [
+        { x: 227, y: 98, r: 22 },
+        { x: 604, y: 148, r: 22 },
+        { x: 846, y: 152, r: 22 },
+      ],
+      thermals: [
+        { x: 195, w: 68, yMin: 0, yMax: 240, strength: 6.5 },
+        { x: 460, w: 72, yMin: 0, yMax: 280, strength: 7.0 },
+        { x: 690, w: 68, yMin: 0, yMax: 260, strength: 5.5 },
+      ],
+      wind: 0,
+      terrainAmp: 36,
+      defaultAim: { v: 22.0, deg: -10 },
+    },
+    {
+      id: 4,
+      name: 'Double Loop',
+      title: '4. Double Loop (v₀ ≥ 49.1 m/s)',
+      desc: 'Go above the second boundary (49.06 m/s), make 2 loops in a row, take the 3 rings and land.',
+      ld: 34,
+      pitch: false,
+      start: { x: 0, y: 65, vx: 46.2, vy: 0 },
+      runway: { x1: 660, x2: 1120, y: 58 },
+      reqRings: 3,
+      reqLoops: 2,
+      rings: [
+        { x: 60, y: 178, r: 30 },
+        { x: 208, y: 165, r: 30 },
+        { x: 499, y: 66, r: 28 },
+      ],
+      thermals: [{ x: 455, w: 65, yMin: 0, yMax: 240, strength: 3.5 }],
+      wind: 0,
+      terrainAmp: 28,
+      defaultAim: { v: 46.2, deg: 0 },
+    },
+    {
+      id: 5,
+      name: 'Tightrope',
+      title: '5. Spiral Tightrope',
+      desc: 'Aim close to the zero-speed spiral (44.99 m/s at 0°, 44.35 m/s at 10°): get v_min < 3.5 m/s and take the Lemniscate Star (★).',
+      ld: 34,
+      pitch: false,
+      start: { x: 0, y: 55, vx: 39.5, vy: 0 },
+      runway: { x1: 600, x2: 1060, y: 43 },
+      reqRings: 1,
+      reqLoops: 0,
+      reqSkim: 3.5,
+      rings: [
+        { x: 97, y: 147, r: 28, star: true },
+        { x: 426, y: 52, r: 26 },
+      ],
+      thermals: [],
+      wind: 0,
+      terrainAmp: 24,
+      defaultAim: { v: 39.5, deg: 3 },
+    },
+    {
+      id: 6,
+      name: 'Storm',
+      title: '6. Alpine Storm (L/D = 15)',
+      desc: 'More drag moves the still-air boundary to 47.18 m/s; the headwind lowers it a little. Make 1 loop, take the 3 rings and land.',
+      ld: 15,
+      pitch: false,
+      start: { x: 0, y: 60, vx: 42.5, vy: 0 },
+      runway: { x1: 680, x2: 1160, y: 36 },
+      reqRings: 3,
+      reqLoops: 1,
+      rings: [
+        { x: 61, y: 169, r: 25 },
+        { x: 234, y: 128, r: 24 },
+        { x: 343, y: 60, r: 24 },
+      ],
+      thermals: [],
+      wind: -2.2,
+      terrainAmp: 24,
+      defaultAim: { v: 42.5, deg: -3 },
+    },
+    {
+      id: 7,
+      name: 'Pitch Ω=8',
+      title: '7. Soft Pitch (Ω = 8)',
+      desc: 'Pitch model of Experiment 12 with Ω = 8. The nose turns late, so launch more slowly (about 36 m/s) or balance the glider with W/S.',
+      ld: 34,
+      pitch: true,
+      omega: 8,
+      start: { x: 0, y: 86, vx: 46.5, vy: 0 },
+      runway: { x1: 600, x2: 1100, y: 24 },
+      reqRings: 2,
+      reqLoops: 0,
+      rings: [
+        { x: 174, y: 135, r: 26 },
+        { x: 564, y: 124, r: 26 },
+      ],
+      thermals: [{ x: 340, w: 65, yMin: 0, yMax: 220, strength: 3.0 }],
+      wind: 0,
+      terrainAmp: 20,
+      defaultAim: { v: 46.5, deg: 8 },
+    },
+    {
+      id: 8,
+      name: 'Triple Loop',
+      title: '8. Grand Final: Triple Loop (v₀ ≥ 54.2 m/s)',
+      desc: 'Go above 54.19 m/s, make 3 loops in a row, take at least 3 rings and land on the runway.',
+      ld: 34,
+      pitch: false,
+      start: { x: 0, y: 71, vx: 50.0, vy: 0 },
+      runway: { x1: 740, x2: 1220, y: 68 },
+      reqRings: 3,
+      reqLoops: 3,
+      rings: [
+        { x: 39, y: 192, r: 30 },
+        { x: 142, y: 183, r: 30 },
+        { x: 290, y: 170, r: 30 },
+        { x: 588, y: 66, r: 28 },
+      ],
+      thermals: [{ x: 655, w: 72, yMin: 0, yMax: 260, strength: 4.5 }],
+      wind: 0,
+      terrainAmp: 26,
+      defaultAim: { v: 50.0, deg: 0 },
+    },
+  ];
+
+  /* ---------------- Game state ---------------- */
+  const store = {
+    load() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('phugoid_ace_en_v1') || '{}');
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+          return { done: [], highScore: 0, medals: {} };
+        }
+        const done = Array.isArray(raw.done)
+          ? raw.done.filter(x => Number.isInteger(x) && x >= 1 && x <= MISSIONS.length)
+          : [];
+        const highScore = Number.isFinite(raw.highScore) && raw.highScore >= 0
+          ? Math.floor(raw.highScore)
+          : 0;
+        const medals = raw.medals && typeof raw.medals === 'object' && !Array.isArray(raw.medals)
+          ? raw.medals
+          : {};
+        return { done, highScore, medals };
+      } catch (_) {
+        return { done: [], highScore: 0, medals: {} };
+      }
+    },
+    save(obj) {
+      try {
+        localStorage.setItem('phugoid_ace_en_v1', JSON.stringify(obj));
+      } catch (_) {}
+    },
+  };
+  let saved = store.load();
+
+  let mode = 'menu'; // menu | campaign | endless | sandbox
+  let phase = 'aim'; // aim | flying | done
+  let missionIdx = 0;
+  let curLD = DEFAULT_LD;
+  let pitchMode = false;
+  let curOmega = 8;
+  let curAero = AERO.make(DEFAULT_LD);
+
+  // Accessibility and helper options
+  let showGhost = true;
+  let eulerFair = false; // false: Δt=0.05 s (coarse), true: Δt=1/120 s (same step as RK4)
+  let shakeStrength = 1.0;
+
+  // Game feel: trauma + hit-stop (real time)
+  let trauma = 0;
+  let shakeTime = 0;
+  let hitStopId = 0;
+  let timeScale = 1.0;
+  let hitStopUntil = 0;
+
+  // Main glider and ghost
+  let glider = null;
+  let ghost = null;
+  let aimVec = { v: 32, rad: 0 };
+  let isDragging = false;
+  let previewPts = [];
+  let spiralPts = computeBackwardSpiral(DEFAULT_LD);
+
+  // World objects
+  let worldRings = [];
+  let worldThermals = [];
+  let runway = null;
+  let windBase = 0;
+  let terrainAmp = 35;
+  let clouds = [];
+  let particles = [];
+  let popups = [];
+  let score = 0;
+  let ringsHit = 0;
+  let comboLoops = 0;
+  let endlessGenX = 0;
+
+  // Camera
+  let cam = { x: 120, y: 110, zoom: 1.55 };
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let viewW = 1280, viewH = 720;
+
+  // Input
+  const keys = { up: false, down: false, brake: false };
+  let isTouchMode = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  let lastVarioAt = 0;
+
+  function syncTouchVisibility() {
+    const show = (isTouchMode || viewW <= 900) && mode !== 'menu' && phase === 'flying';
+    ui.touchControls.classList.toggle('hidden', !show);
+    ui.app.classList.toggle('touch-mode', show);
+  }
+
+  function resetInputs() {
+    keys.up = false;
+    keys.down = false;
+    keys.brake = false;
+    isDragging = false;
+    ui.btnTouchUp.classList.remove('active');
+    ui.btnTouchDown.classList.remove('active');
+    ui.btnTouchBrake.classList.remove('active');
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    syncTouchVisibility();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function initClouds() {
+    clouds = [];
+    for (let i = 0; i < 18; i++) {
+      clouds.push({
+        x: Math.random() * 2400 - 400,
+        y: 190 + Math.random() * 240,
+        s: 0.6 + Math.random() * 1.15,
+        sp: 2 + Math.random() * 6,
+      });
+    }
+  }
+  initClouds();
+
+  /* ---------------- Game-feel helpers ---------------- */
+  function addTrauma(amt) {
+    trauma = Math.min(1, trauma + amt);
+  }
+
+  function hitStop(dur = 0.05, slow = 0.12) {
+    hitStopId += 1;
+    timeScale = slow;
+    hitStopUntil = performance.now() + dur * 1000;
+  }
+
+  function spawnParticles(wx, wy, count, color, speed = 18, life = 0.65) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = speed * (0.35 + Math.random() * 0.9);
+      particles.push({
+        x: wx, y: wy,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp,
+        life: life * (0.65 + Math.random() * 0.6),
+        maxLife: life,
+        color,
+        size: 2.2 + Math.random() * 3.2,
+      });
+    }
+  }
+
+  function addPopup(wx, wy, text, color = '#fde047') {
+    popups.push({ x: wx, y: wy, text, color, life: 1.25, maxLife: 1.25 });
+  }
+
+  function feedback(tier, wx, wy, color = '#fde047') {
+    if (tier === 'small') {
+      addTrauma(0.14);
+      spawnParticles(wx, wy, 5, color, 10, 0.45);
+    } else if (tier === 'medium') {
+      addTrauma(0.36);
+      hitStop(0.045, 0.18);
+      spawnParticles(wx, wy, 14, color, 20, 0.7);
+    } else {
+      addTrauma(0.82);
+      hitStop(0.095, 0.06);
+      spawnParticles(wx, wy, 32, color, 32, 0.95);
+    }
+  }
+
+  /* ---------------- World / terrain ---------------- */
+  function terrainY(x) {
+    if (runway && x >= runway.x1 - 60 && x <= runway.x2 + 60) {
+      if (x >= runway.x1 && x <= runway.x2) return runway.y;
+      const d = x < runway.x1 ? (runway.x1 - x) / 60 : (x - runway.x2) / 60;
+      const base = rawTerrain(x);
+      return runway.y * (1 - d) + base * d;
+    }
+    return rawTerrain(x);
+  }
+
+  function rawTerrain(x) {
+    if (mode === 'campaign' && missionIdx === 2) {
+      // Rising valley in the thermal mission
+      return Math.max(0, Math.min(72, (x - 160) * 0.08)) + Math.sin(x * 0.011) * 14;
+    }
+    return (
+      Math.max(0, Math.sin(x * 0.0085 + 0.6) * terrainAmp * 0.65 +
+      Math.cos(x * 0.019) * terrainAmp * 0.25 + terrainAmp * 0.22)
+    );
+  }
+
+  function worldToScreen(wx, wy) {
+    return [
+      viewW * 0.5 + (wx - cam.x) * cam.zoom,
+      viewH * 0.58 - (wy - cam.y) * cam.zoom,
+    ];
+  }
+
+  function screenToWorld(sx, sy) {
+    return [
+      cam.x + (sx - viewW * 0.5) / cam.zoom,
+      cam.y - (sy - viewH * 0.58) / cam.zoom,
+    ];
+  }
+
+  /* ---------------- Setup ---------------- */
+  function resetGlider(x, y, vx, vy) {
+    const v = Math.hypot(vx, vy);
+    const gamma = Math.atan2(vy, vx);
+    const q0 = initialPitchQ(v, gamma);
+    glider = {
+      // Cartesian model with 4 states or pitch model with 6 states
+      s: pitchMode
+        ? [vx, vy, gamma + AERO.alpha0, q0, x, y]
+        : [vx, vy, x, y],
+      prevGamma: gamma,
+      cumAngle: 0,
+      loops: 0,
+      vMin: v,
+      vMax: v,
+      trimEnergy: 1.0,
+      trimCooldown: 0,
+      flightTime: 0,
+      trail: [{ x, y, v }],
+      accum: 0,
+      pitchMode,
+      ld: curLD,
+      omega: curOmega,
+      aeroP: AERO.make(curLD),
+      k0: v * Math.cos(gamma) - (v * v * v) / (3 * VT * VT),
+      lowSkimAwarded: false,
+      flareDone: false,
+      prevVx: vx,
+      prevVy: vy,
+      dipSpeeds: [],
+    };
+    ghost = {
+      s: pitchMode
+        ? [vx, vy, gamma + AERO.alpha0, q0, x, y]
+        : [vx, vy, x, y],
+      pitchMode,
+      ld: curLD,
+      omega: curOmega,
+      aeroP: glider.aeroP,
+      flightTime: 0,
+      trail: [{ x, y }],
+      accum: 0,
+      dead: false,
+    };
+  }
+
+  function getPos(g) {
+    return g.pitchMode ? [g.s[4], g.s[5]] : [g.s[2], g.s[3]];
+  }
+  function getVel(g) {
+    return [g.s[0], g.s[1]];
+  }
+  function getNoseAngle(g) {
+    return g.pitchMode ? g.s[2] : Math.atan2(g.s[1], g.s[0]);
+  }
+
+  function computePreview() {
+    previewPts = [];
+    if (!glider) return;
+    const [sx, sy] = getPos(glider);
+    const vx = aimVec.v * Math.cos(aimVec.rad);
+    const vy = aimVec.v * Math.sin(aimVec.rad);
+    let s = pitchMode
+      ? [vx, vy, aimVec.rad + AERO.alpha0, initialPitchQ(aimVec.v, aimVec.rad), sx, sy]
+      : [vx, vy, sx, sy];
+    const h = 0.04;
+    const aeroP = curAero;
+    const steps = 225; // 9.0 s preview: shows the first phugoid peak and the loop
+    for (let i = 0; i < steps; i++) {
+      const px = pitchMode ? s[4] : s[2];
+      const py = pitchMode ? s[5] : s[3];
+      if (!Number.isFinite(px) || !Number.isFinite(py)) break;
+      previewPts.push([px, py]);
+      if (i > 6 && py < terrainY(px)) break;
+      const th = getThermalWind(px, py);
+      const gx = windAt(i * h);
+      s = rk4Step(s, h, st =>
+        pitchMode
+          ? rhsPitch(st, aeroP, curOmega, 0.5, 0, gx, th)
+          : rhsCart(st, curLD, 0, gx, th)
+      );
+      if (!s.every(Number.isFinite)) break;
+    }
+  }
+
+  function getThermalWind(x, y) {
+    let up = 0;
+    for (const t of worldThermals) {
+      if (Math.abs(x - t.x) < t.w * 0.5 && y >= t.yMin && y <= t.yMax) {
+        const edge = 1 - Math.abs(x - t.x) / (t.w * 0.5);
+        up += t.strength * (0.4 + 0.6 * edge);
+      }
+    }
+    return up;
+  }
+
+  function updateAimHint() {
+    const deg = (aimVec.rad * 180) / Math.PI;
+    ui.hintSpeed.textContent = `v₀ = ${aimVec.v.toFixed(1)} m/s`;
+    ui.hintAngle.textContent = `θ₀ = ${Math.round(deg)}°`;
+    if (phase === 'aim') {
+      ui.hudV.textContent = aimVec.v.toFixed(1);
+      ui.hudTh.textContent = `${Math.round(deg)}°`;
+    }
+    const r = ui.hintRegime;
+    r.className = 'badge';
+
+    let predLoops = 0;
+    let predVmin = aimVec.v;
+    if (!pitchMode && Math.abs(deg) < 0.5 && Math.abs(windBase) < 0.05) {
+      predLoops = computeSpiralThresholds(curLD).filter(b => aimVec.v >= b).length;
+    } else {
+      const probe = probePredictedLoops(aimVec.v, aimVec.rad);
+      predLoops = probe.loops;
+      predVmin = probe.vMin;
+    }
+
+    if (pitchMode) {
+      r.textContent = predLoops > 0
+        ? `Pitch Ω=${curOmega} • ${predLoops}+ ${predLoops === 1 ? 'loop' : 'loops'} expected`
+        : `Pitch dynamics (Ω=${curOmega})`;
+      r.classList.add(predLoops > 0 ? 'loop3' : 'loop2');
+    } else if (predLoops >= 3) {
+      r.textContent = `${predLoops}-loop region`;
+      r.classList.add('loop3');
+    } else if (predLoops === 2) {
+      r.textContent = '2-loop region';
+      r.classList.add('loop2');
+    } else if (predLoops === 1) {
+      r.textContent = '1-loop region';
+      r.classList.add('loop1');
+    } else if (predVmin < 4.0) {
+      r.textContent = 'Close to the spiral!';
+      r.classList.add('loop1');
+    } else {
+      r.textContent = 'Phugoid glide';
+    }
+  }
+
+  function setSandboxLocked(locked) {
+    ui.sbLD.disabled = locked;
+    ui.sbPitchToggle.disabled = locked;
+    ui.sbOmega.disabled = locked || !pitchMode;
+    if (ui.sbControls) ui.sbControls.classList.toggle('locked', locked);
+  }
+
+  function resetFXAndControls() {
+    resetInputs();
+    trauma = 0;
+    timeScale = 1.0;
+    hitStopUntil = 0;
+    lastVarioAt = 0;
+    setSandboxLocked(false);
+  }
+
+  function startCampaign(idx) {
+    sfx.unlock();
+    resetFXAndControls();
+    mode = 'campaign';
+    missionIdx = idx;
+    const m = MISSIONS[idx];
+    curLD = m.ld;
+    pitchMode = !!m.pitch;
+    curOmega = m.omega || 8;
+    curAero = AERO.make(curLD);
+    windBase = m.wind || 0;
+    terrainAmp = m.terrainAmp || 35;
+    worldRings = m.rings.map(r => ({ ...r, hit: false, entered: false, minDist: Infinity, pulse: Math.random() * 6 }));
+    worldThermals = m.thermals.map(t => ({ ...t }));
+    runway = { ...m.runway };
+    particles = [];
+    popups = [];
+    score = 0;
+    ringsHit = 0;
+    comboLoops = 0;
+    aimVec = { v: m.defaultAim.v, rad: (m.defaultAim.deg * Math.PI) / 180 };
+    resetGlider(m.start.x, m.start.y, aimVec.v * Math.cos(aimVec.rad), aimVec.v * Math.sin(aimVec.rad));
+    computePreview();
+    phase = 'aim';
+    cam = { x: m.start.x + 170, y: 120, zoom: Math.min(viewW / 820, 1.85) };
+    showHUD(true);
+    ui.sandboxPanel.classList.add('hidden');
+    ui.launchHint.classList.remove('hidden', 'sandbox-active');
+    ui.flightCue.classList.add('hidden');
+    ui.hudBrake.classList.add('hidden');
+    ui.hudCombo.classList.add('hidden');
+    ui.hudRunway.classList.remove('hidden');
+    ui.hudMode.textContent = `MISSION ${m.id}/8`;
+    document.getElementById('hintTask').textContent = m.desc;
+    syncTouchVisibility();
+    updateTelemetryHUD();
+    updateGoalHUD();
+    updateAimHint();
+  }
+
+  function startEndless() {
+    sfx.unlock();
+    resetFXAndControls();
+    mode = 'endless';
+    curLD = DEFAULT_LD;
+    pitchMode = false;
+    curAero = AERO.make(curLD);
+    windBase = 0;
+    terrainAmp = 42;
+    runway = null;
+    worldRings = [];
+    worldThermals = [];
+    endlessGenX = 140;
+    generateEndless(1800);
+    particles = [];
+    popups = [];
+    score = 0;
+    ringsHit = 0;
+    comboLoops = 0;
+    aimVec = { v: 46.5, rad: 0 };
+    resetGlider(0, 130, aimVec.v, 0);
+    computePreview();
+    phase = 'aim';
+    cam = { x: 180, y: 130, zoom: Math.min(viewW / 760, 1.75) };
+    showHUD(true);
+    ui.sandboxPanel.classList.add('hidden');
+    ui.launchHint.classList.remove('hidden', 'sandbox-active');
+    ui.flightCue.classList.add('hidden');
+    ui.hudBrake.classList.add('hidden');
+    ui.hudCombo.classList.add('hidden');
+    ui.hudRunway.classList.add('hidden');
+    ui.hudMode.textContent = 'ENDLESS';
+    document.getElementById('hintTask').textContent = '';
+    syncTouchVisibility();
+    updateTelemetryHUD();
+    updateGoalHUD();
+    updateAimHint();
+  }
+
+  function generateEndless(upToX) {
+    while (endlessGenX < upToX) {
+      const prevRing = worldRings.length > 0 ? worldRings[worldRings.length - 1] : null;
+      const prevY = prevRing ? prevRing.y : 130;
+      const gap = 165 + Math.random() * 95;
+      endlessGenX += gap;
+      // Reachable corridor: stays within gliding/thermal range of the previous ring
+      const minReachY = Math.max(70, prevY - gap * 0.24);
+      const maxReachY = Math.min(235, prevY + gap * 0.22);
+      const y = minReachY + Math.random() * Math.max(12, maxReachY - minReachY);
+      worldRings.push({ x: endlessGenX, y, r: 24 + Math.random() * 6, hit: false, entered: false, minDist: Infinity, pulse: Math.random() * 6, star: Math.random() < 0.22 });
+      const needThermal = y > prevY + 12 || y < 115 || Math.random() < 0.52;
+      if (needThermal) {
+        const tx = prevRing ? prevRing.x + gap * 0.45 : endlessGenX - 75;
+        worldThermals.push({ x: tx, w: 72, yMin: 0, yMax: Math.max(255, y + 60), strength: 5.2 + Math.random() * 3.8 });
+      }
+    }
+  }
+
+  function startSandbox() {
+    sfx.unlock();
+    resetFXAndControls();
+    mode = 'sandbox';
+    curLD = parseInt(ui.sbLD.value, 10) || 34;
+    pitchMode = ui.sbPitchToggle.checked;
+    curOmega = parseInt(ui.sbOmega.value, 10) || 8;
+    curAero = AERO.make(curLD);
+    spiralPts = computeBackwardSpiral(curLD);
+    windBase = 0;
+    terrainAmp = 24;
+    runway = null;
+    worldRings = [];
+    worldThermals = [];
+    particles = [];
+    popups = [];
+    score = 0;
+    ringsHit = 0;
+    comboLoops = 0;
+    aimVec = { v: 46.0, rad: 0 };
+    resetGlider(0, 140, aimVec.v, 0);
+    computePreview();
+    phase = 'aim';
+    cam = { x: 120, y: 145, zoom: Math.min(viewW / 860, 1.55) };
+    showHUD(true);
+    ui.sandboxPanel.classList.remove('hidden');
+    ui.launchHint.classList.remove('hidden');
+    ui.launchHint.classList.add('sandbox-active');
+    ui.flightCue.classList.add('hidden');
+    ui.hudBrake.classList.add('hidden');
+    ui.hudCombo.classList.add('hidden');
+    ui.hudRunway.classList.add('hidden');
+    ui.hudMode.textContent = 'SANDBOX';
+    document.getElementById('hintTask').textContent = '';
+    ui.hudGoal.textContent = `L/D = ${curLD} • ${pitchMode ? `Ω = ${curOmega}` : 'Barba'}`;
+    syncTouchVisibility();
+    updateTelemetryHUD();
+    updateAimHint();
+    drawSpiralMap();
+  }
+
+  function showHUD(visible) {
+    ui.menuOverlay.classList.toggle('hidden', visible);
+    ui.resultOverlay.classList.add('hidden');
+    ui.hud.classList.toggle('hidden', !visible);
+  }
+
+  function showMenu() {
+    mode = 'menu';
+    phase = 'aim';
+    resetFXAndControls();
+    sfx.setWind(0, false);
+    ui.hud.classList.add('hidden');
+    ui.launchHint.classList.add('hidden');
+    ui.launchHint.classList.remove('sandbox-active');
+    ui.flightCue.classList.add('hidden');
+    ui.hudBrake.classList.add('hidden');
+    ui.hudCombo.classList.add('hidden');
+    ui.hudRunway.classList.add('hidden');
+    ui.sandboxPanel.classList.add('hidden');
+    ui.resultOverlay.classList.add('hidden');
+    ui.menuOverlay.classList.remove('hidden');
+    ui.highScoreBadge.textContent = `Best: ${saved.highScore}`;
+    syncTouchVisibility();
+    buildLevelStrip();
+  }
+
+  function buildLevelStrip() {
+    ui.levelStrip.innerHTML = '';
+    MISSIONS.forEach((m, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'lvl-btn' + (saved.done.includes(m.id) ? ' done' : '');
+      const medal = saved.medals?.[m.id];
+      const badge = medal?.startsWith('GOLD') ? ' 🥇' : medal?.startsWith('SILVER') ? ' 🥈' : medal ? ' 🥉' : '';
+      btn.innerHTML = `${m.id}${badge}<span>${m.name}</span>`;
+      btn.onclick = () => startCampaign(i);
+      ui.levelStrip.appendChild(btn);
+    });
+  }
+
+  function updateGoalHUD() {
+    if (mode === 'campaign') {
+      const m = MISSIONS[missionIdx];
+      const parts = [`Rings ${ringsHit}/${m.reqRings}`];
+      if (m.reqLoops > 0) parts.push(`Loops ${glider.loops}/${m.reqLoops}`);
+      if (m.reqSkim) parts.push(`v_min ${glider.vMin.toFixed(1)} (goal < ${m.reqSkim})`);
+      ui.hudGoal.textContent = parts.join(' • ');
+      if (runway && glider) {
+        const [gx] = getPos(glider);
+        const rwCenter = 0.5 * (runway.x1 + runway.x2);
+        const dist = Math.round(rwCenter - gx);
+        ui.hudRunway.textContent = dist >= 0 ? `Runway: ${dist} m` : `Runway: ${Math.abs(dist)} m behind`;
+      }
+    } else if (mode === 'endless') {
+      ui.hudGoal.textContent = `Best: ${Math.max(saved.highScore, score)}`;
+    } else {
+      ui.hudGoal.textContent = `L/D = ${curLD} • ${pitchMode ? `Ω = ${curOmega}` : 'Barba'}`;
+    }
+  }
+
+  function launchNow() {
+    if (phase !== 'aim') return;
+    sfx.unlock();
+    const [sx, sy] = getPos(glider);
+    const vx = aimVec.v * Math.cos(aimVec.rad);
+    const vy = aimVec.v * Math.sin(aimVec.rad);
+    resetGlider(sx, sy, vx, vy);
+    phase = 'flying';
+    ui.launchHint.classList.add('hidden');
+    if (mode === 'sandbox') setSandboxLocked(true);
+    syncTouchVisibility();
+    sfx.launch(aimVec.v);
+    spawnParticles(sx, sy, 14, '#7dd3fc', 16, 0.55);
+    addTrauma(0.2);
+  }
+
+  function finishRun(success, title, desc, medalText = '') {
+    phase = 'done';
+    resetInputs();
+    setSandboxLocked(false);
+    syncTouchVisibility();
+    sfx.setWind(0, false);
+    ui.flightCue.classList.add('hidden');
+    ui.hudBrake.classList.add('hidden');
+    if (success) {
+      sfx.land();
+      if (mode === 'campaign') {
+        const id = MISSIONS[missionIdx].id;
+        if (!saved.done.includes(id)) saved.done.push(id);
+        if (medalText) saved.medals[id] = medalText;
+      }
+    } else {
+      sfx.crash();
+    }
+    if (mode === 'endless' && score > saved.highScore) {
+      saved.highScore = score;
+    }
+    store.save(saved);
+
+    ui.resBadge.textContent = success ? (medalText || 'MISSION COMPLETE') : 'END OF FLIGHT';
+    ui.resBadge.className = 'res-badge' + (success ? '' : ' fail');
+    ui.resTitle.textContent = title;
+    ui.resDesc.textContent = desc;
+    ui.resStats.innerHTML = `
+      <div class="stat-box"><div class="sl">Total score</div><div class="sv">${score}</div></div>
+      <div class="stat-box"><div class="sl">Number of loops</div><div class="sv">${glider.loops}</div></div>
+      <div class="stat-box"><div class="sl">Lowest speed (v_min)</div><div class="sv">${glider.vMin.toFixed(2)} m/s</div></div>
+      <div class="stat-box"><div class="sl">Highest speed</div><div class="sv">${glider.vMax.toFixed(1)} m/s</div></div>
+    `;
+    const hasNext = mode === 'campaign' && success && missionIdx < MISSIONS.length - 1;
+    ui.resNext.classList.toggle('hidden', !hasNext);
+    ui.resultOverlay.classList.remove('hidden');
+  }
+
+  function segPointDist(x1, y1, x2, y2, px, py) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const lenSq = dx * dx + dy * dy;
+    if (lenSq < 1e-12) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+
+  function applyTrimControl(d, st, isPitch, trimCtrl, gx, th) {
+    if (trimCtrl === 0) return d;
+    const rx = st[0] - gx;
+    const ry = st[1] - th;
+    const vRel = Math.hypot(rx, ry);
+    const qScale = Math.min(1.4, (vRel / VT) * (vRel / VT));
+    if (isPitch) {
+      d[3] += trimCtrl * 4.2 * qScale;
+    } else if (vRel > 1) {
+      const nx = -ry / vRel, ny = rx / vRel;
+      const accel = trimCtrl * 10.5 * qScale;
+      d[0] += nx * accel;
+      d[1] += ny * accel;
+    }
+    return d;
+  }
+
+  /* ---------------- Physics update ---------------- */
+  function stepPhysics(dt) {
+    if (phase !== 'flying' || !glider) return;
+
+    const g = glider;
+    g.accum += dt;
+    while (g.accum >= FIXED_DT) {
+      g.accum -= FIXED_DT;
+      g.flightTime += FIXED_DT;
+
+      const [px, py] = getPos(g);
+      const thUp = getThermalWind(px, py);
+      const extraDrag = keys.brake ? 0.11 : 0;
+
+      // Player control (trim authority scaled with v² + 0.65 s cooldown)
+      let trimCtrl = 0;
+      if (g.trimCooldown > 0) {
+        g.trimCooldown = Math.max(0, g.trimCooldown - FIXED_DT);
+        g.trimEnergy = Math.min(1, g.trimEnergy + FIXED_DT * 0.25);
+      } else if ((keys.up || keys.down) && g.trimEnergy > 0.02) {
+        trimCtrl = keys.up ? 1 : -1;
+        g.trimEnergy = Math.max(0, g.trimEnergy - FIXED_DT * 0.42);
+        if (g.trimEnergy <= 0.02) g.trimCooldown = 0.65;
+      } else {
+        g.trimEnergy = Math.min(1, g.trimEnergy + FIXED_DT * 0.25);
+      }
+
+      const gustX = windAt(g.flightTime);
+      const prevS = g.s.slice();
+
+      if (g.pitchMode) {
+        g.s = rk4Step(g.s, FIXED_DT, st =>
+          applyTrimControl(rhsPitch(st, g.aeroP, g.omega, 0.5, extraDrag, gustX, thUp), st, true, trimCtrl, gustX, thUp)
+        );
+      } else {
+        g.s = rk4Step(g.s, FIXED_DT, st =>
+          applyTrimControl(rhsCart(st, g.ld, extraDrag, gustX, thUp), st, false, trimCtrl, gustX, thUp)
+        );
+      }
+
+      // Numerical safety: restore the last valid state
+      if (!g.s.every(Number.isFinite)) {
+        g.s = prevS;
+        finishRun(false, 'Numerical Limit Reached', 'The computation became unstable. Restart and try another angle.');
+        break;
+      }
+
+      // Trail and statistics
+      const [vx, vy] = getVel(g);
+      const [nx, ny] = getPos(g);
+      const v = Math.hypot(vx, vy);
+      g.vMin = Math.min(g.vMin, v);
+      g.vMax = Math.max(g.vMax, v);
+
+      // Loop count (continuous turning angle)
+      const gamma = Math.atan2(vy, vx);
+      let dAng = gamma - g.prevGamma;
+      while (dAng > Math.PI) dAng -= Math.PI * 2;
+      while (dAng < -Math.PI) dAng += Math.PI * 2;
+      g.prevGamma = gamma;
+      g.cumAngle += dAng;
+      const newLoops = Math.floor(Math.abs(g.cumAngle) / (Math.PI * 2));
+      if (newLoops > g.loops) {
+        g.loops = newLoops;
+        comboLoops += 1;
+        const pts = 500 * comboLoops;
+        score += pts;
+        sfx.loop(g.loops);
+        feedback('medium', nx, ny, '#fde047');
+        addPopup(nx, ny + 18, comboLoops >= 2 ? `${comboLoops}× LOOP! +${pts}` : `360° LOOP! +${pts}`, '#fde047');
+        ui.hudCombo.textContent = `${comboLoops}× LOOP`;
+        ui.hudCombo.classList.remove('hidden');
+      }
+
+      // Tightrope bonus (passing very close to zero speed)
+      if (!g.lowSkimAwarded && g.flightTime > 1.5 && v < 3.5 && v > 0.05) {
+        g.lowSkimAwarded = true;
+        score += 500;
+        sfx.star();
+        hitStop(0.06, 0.22);
+        feedback('medium', nx, ny, '#38bdf8');
+        addPopup(nx, ny + 22, 'TIGHTROPE! +500', '#38bdf8');
+      }
+
+      // Thermal sparkle and variometer sound
+      if (thUp > 0.5) {
+        if (Math.random() < 0.25) {
+          particles.push({
+            x: nx + (Math.random() - 0.5) * 14,
+            y: ny - 4,
+            vx: (Math.random() - 0.5) * 5,
+            vy: 14 + Math.random() * 14,
+            life: 0.45,
+            maxLife: 0.45,
+            color: '#fde68a',
+            size: 2.3,
+          });
+        }
+        if (thUp > 1.5 && g.flightTime - lastVarioAt > 0.28) {
+          lastVarioAt = g.flightTime;
+          sfx.vario(thUp);
+        }
+      }
+
+      // Ring collisions (closest pass decides the PERFECT +500 bonus)
+      for (const ring of worldRings) {
+        if (ring.hit) continue;
+        const dSeg = segPointDist(px, py, nx, ny, ring.x, ring.y);
+        const dNow = Math.hypot(nx - ring.x, ny - ring.y);
+        const hitRadius = ring.r + 10;
+        const perfRadius = ring.r * 0.45;
+        if (dSeg < hitRadius) {
+          ring.entered = true;
+          if (dSeg < ring.minDist) ring.minDist = dSeg;
+        }
+        const shouldAward =
+          ring.entered &&
+          (ring.minDist < perfRadius || dNow > ring.minDist + 1.0 || dNow >= hitRadius);
+        if (shouldAward) {
+          ring.hit = true;
+          ringsHit += 1;
+          const isPerfect = ring.minDist < perfRadius;
+          const basePts = ring.star ? 400 : 250;
+          const perfBonus = isPerfect ? 500 : 0;
+          const pts = (basePts + perfBonus) * Math.max(1, comboLoops);
+          score += pts;
+          if (ring.star) {
+            sfx.star();
+            feedback('medium', ring.x, ring.y, '#38bdf8');
+            addPopup(ring.x, ring.y + 18, isPerfect ? `PERFECT LEMNISCATE! +${pts}` : `LEMNISCATE! +${pts}`, '#38bdf8');
+          } else if (isPerfect) {
+            sfx.ring(ringsHit + 2);
+            feedback('medium', ring.x, ring.y, '#38bdf8');
+            addPopup(ring.x, ring.y + 18, `PERFECT! +${pts}`, '#38bdf8');
+          } else {
+            sfx.ring(ringsHit);
+            feedback('small', ring.x, ring.y, '#fde047');
+            addPopup(ring.x, ring.y + 16, `+${pts}`, '#fde047');
+          }
+          spawnParticles(ring.x, ring.y, isPerfect ? 24 : 16, (ring.star || isPerfect) ? '#38bdf8' : '#fde047', 24, 0.7);
+          updateGoalHUD();
+        }
+      }
+
+      // Experiment 12e: record the speed at the bottom for the live Poincaré map (w_y: - -> +, linear interpolation, w_x > 0)
+      if (g.pitchMode && g.prevVy < 0 && vy >= 0 && g.flightTime > 1.0) {
+        const denom = vy - g.prevVy;
+        const alpha = denom > 1e-12 ? Math.max(0, Math.min(1, -g.prevVy / denom)) : 1;
+        const vxCross = g.prevVx + alpha * (vx - g.prevVx);
+        if (vxCross > 0) {
+          g.dipSpeeds.push(vxCross);
+          if (g.dipSpeeds.length > 40) g.dipSpeeds.shift();
+        }
+      }
+      g.prevVx = vx;
+      g.prevVy = vy;
+
+      // Endless mode: create new rings and remove those far behind
+      if (mode === 'endless') {
+        if (nx + 900 > endlessGenX) {
+          generateEndless(endlessGenX + 1200);
+          score += 1;
+        }
+        if (worldRings.length > 30) {
+          worldRings = worldRings.filter(r => r.x >= nx - 1200);
+        }
+        if (worldThermals.length > 20) {
+          worldThermals = worldThermals.filter(t => t.x >= nx - 1200);
+        }
+      }
+
+      // Update the Euler ghost glider (step 0.05 s or 1/120 s)
+      const ghostDt = eulerFair ? FIXED_DT : EULER_DT;
+      if (ghost && !ghost.dead) {
+        ghost.accum += FIXED_DT;
+        while (ghost.accum >= ghostDt) {
+          ghost.accum -= ghostDt;
+          ghost.flightTime += ghostDt;
+          const gpx = ghost.pitchMode ? ghost.s[4] : ghost.s[2];
+          const gpy = ghost.pitchMode ? ghost.s[5] : ghost.s[3];
+          const gth = getThermalWind(gpx, gpy);
+          const ggx = windAt(ghost.flightTime);
+          ghost.s = eulerStep(ghost.s, ghostDt, st => {
+            const base = ghost.pitchMode
+              ? rhsPitch(st, ghost.aeroP, ghost.omega, 0.5, extraDrag, ggx, gth)
+              : rhsCart(st, ghost.ld, extraDrag, ggx, gth);
+            return applyTrimControl(base, st, ghost.pitchMode, trimCtrl, ggx, gth);
+          });
+          if (!ghost.s.every(Number.isFinite) || Math.hypot(ghost.s[0], ghost.s[1]) > 500) {
+            ghost.dead = true;
+          } else {
+            const gxNew = ghost.pitchMode ? ghost.s[4] : ghost.s[2];
+            const gyNew = ghost.pitchMode ? ghost.s[5] : ghost.s[3];
+            ghost.trail.push({ x: gxNew, y: gyNew });
+            if (ghost.trail.length > 260) ghost.trail.shift();
+          }
+        }
+      }
+
+      // Add to the trail
+      const last = g.trail[g.trail.length - 1];
+      if (!last || Math.hypot(nx - last.x, ny - last.y) > 2.5) {
+        g.trail.push({ x: nx, y: ny, v });
+        if (g.trail.length > 360) g.trail.shift();
+      }
+
+      // Terrain / runway contact
+      const gy = terrainY(nx);
+      if (ny <= gy + 2) {
+        g.s[g.pitchMode ? 5 : 3] = gy + 2;
+        if (mode === 'campaign' && runway && nx >= runway.x1 && nx <= runway.x2) {
+          const m = MISSIONS[missionIdx];
+          const absVy = Math.abs(vy);
+          const gentle = absVy < 16 && Math.abs((gamma * 180) / Math.PI) < 42;
+          const starMissing = m.rings.some((r, idx) => r.star && !worldRings[idx]?.hit);
+          const goalsMet =
+            ringsHit >= m.reqRings &&
+            !starMissing &&
+            g.loops >= m.reqLoops &&
+            (!m.reqSkim || g.vMin < m.reqSkim);
+          if (goalsMet && gentle) {
+            let gradeTitle = 'Hard Landing, but Safe';
+            let gradeBonus = 250;
+            let medal = 'BRONZE MEDAL';
+            if (absVy < 2.0) {
+              gradeTitle = 'Perfect Landing!';
+              gradeBonus = 800;
+              medal = 'GOLD MEDAL';
+            } else if (absVy < 5.0) {
+              gradeTitle = 'Good Landing!';
+              gradeBonus = 600;
+              medal = 'SILVER MEDAL';
+            } else if (absVy < 9.0) {
+              gradeTitle = 'Safe Landing!';
+              gradeBonus = 400;
+              medal = 'BRONZE MEDAL';
+            }
+            score += gradeBonus;
+            spawnParticles(nx, gy + 2, 24, '#34d399', 20, 0.85);
+            addTrauma(0.25);
+            finishRun(true, gradeTitle, `${m.title} completed. Vertical speed at landing: ${absVy.toFixed(1)} m/s (+${gradeBonus} bonus).`, medal);
+          } else if (!goalsMet) {
+            const miss = [];
+            if (starMissing) miss.push('Lemniscate Star (★)');
+            if (ringsHit < m.reqRings) miss.push(`rings (${ringsHit}/${m.reqRings})`);
+            if (g.loops < m.reqLoops) miss.push(`loops (${g.loops}/${m.reqLoops})`);
+            if (m.reqSkim && g.vMin >= m.reqSkim) miss.push(`v_min < ${m.reqSkim} m/s`);
+            const missedRings = worldRings.filter(r => !r.hit);
+            let missHint = '';
+            if (missedRings.length > 0) {
+              const nearest = Math.min(...missedRings.map(r => Math.hypot(nx - r.x, ny - r.y)));
+              missHint = ` Nearest missed ring: ${Math.round(nearest)} m.`;
+            }
+            finishRun(false, 'You Landed, But...', `Missing: ${miss.join(', ')}.${missHint} Adjust the aim and try again.`);
+          } else {
+            feedback('large', nx, gy + 2, '#fb923c');
+            finishRun(false, 'Hard Landing!', `The landing was too steep or too fast (vertical speed ${absVy.toFixed(1)} m/s). Raise the nose with W/↑ or use the airbrake with Shift.`);
+          }
+          break;
+        } else {
+          feedback('large', nx, gy + 2, '#ef4444');
+          if (mode === 'sandbox') {
+            sfx.setWind(0, false);
+            resetInputs();
+            setSandboxLocked(false);
+            addPopup(nx, gy + 18, 'CRASH: choose a new point', '#fca5a5');
+            phase = 'aim';
+            syncTouchVisibility();
+            ui.launchHint.classList.remove('hidden');
+            resetGlider(0, 140, aimVec.v * Math.cos(aimVec.rad), aimVec.v * Math.sin(aimVec.rad));
+            computePreview();
+            updateTelemetryHUD();
+          } else {
+            let crashHint = 'Choose a better speed or angle to reach the runway, or trim with W/S.';
+            if (mode === 'campaign' && runway) {
+              const rwDist = nx < runway.x1 ? Math.round(runway.x1 - nx) : Math.round(nx - runway.x2);
+              const missed = worldRings.filter(r => !r.hit);
+              const ringPart = missed.length > 0
+                ? ` Rings missed: ${missed.length}.`
+                : '';
+              crashHint = nx < runway.x1
+                ? `You came down ${rwDist} m before the runway.${ringPart} Try a higher speed or angle.`
+                : `You went ${rwDist} m past the runway.${ringPart} Use the airbrake (Shift) on the approach.`;
+            }
+            finishRun(
+              false,
+              mode === 'endless' ? 'Good Flight!' : 'You Hit the Ground!',
+              mode === 'endless'
+                ? `Total score: ${score} • Best: ${Math.max(saved.highScore, score)}`
+                : crashHint
+            );
+          }
+          break;
+        }
+      }
+
+      // Far past the runway or out of time (no time limit in endless mode)
+      if (mode === 'campaign' && runway && nx > runway.x2 + 950) {
+        finishRun(false, 'Past the Runway!', 'Use the airbrake (Shift) on the approach or aim lower.');
+        break;
+      }
+      if (mode !== 'endless' && g.flightTime > 165) {
+        finishRun(false, 'Out of Time', 'Try again with another launch angle.');
+        break;
+      }
+    }
+
+    // Sound and HUD
+    if (phase === 'flying' && glider) {
+      const [vx, vy] = getVel(glider);
+      const [px, py] = getPos(glider);
+      const v = Math.hypot(vx, vy);
+      sfx.setWind(v, true, keys.brake);
+      updateTelemetryHUD();
+      updateGoalHUD();
+      updateFlightCue(px, py, vy);
+    }
+  }
+
+  function updateTelemetryHUD() {
+    if (!glider) return;
+    const [vx, vy] = getVel(glider);
+    const [, py] = getPos(glider);
+    const v = Math.hypot(vx, vy);
+    ui.hudV.textContent = v.toFixed(1);
+    ui.hudY.textContent = Math.max(0, Math.round(py));
+    ui.hudTh.textContent = `${Math.round((Math.atan2(vy, vx) * 180) / Math.PI)}°`;
+    ui.hudLoops.textContent = glider.loops;
+    ui.hudVmin.textContent = phase === 'aim' ? '—' : glider.vMin.toFixed(1);
+    ui.hudVmin.classList.toggle('warn', phase === 'flying' && v < 8 && v >= 4);
+    ui.hudVmin.classList.toggle('danger', phase === 'flying' && v < 4);
+    ui.hudScore.textContent = score;
+    ui.hudBrake.classList.toggle('hidden', !(phase === 'flying' && keys.brake));
+    ui.trimFill.style.width = `${Math.round(glider.trimEnergy * 100)}%`;
+    ui.trimFill.classList.toggle('cooldown', glider.trimCooldown > 0);
+    ui.trimFill.style.background = glider.trimEnergy < 0.2
+      ? 'linear-gradient(90deg, #f97316, #ef4444)'
+      : 'linear-gradient(90deg, #38bdf8, #34d399)';
+  }
+
+  function updateFlightCue(px, py, vy) {
+    if (phase !== 'flying') {
+      ui.flightCue.classList.add('hidden');
+      return;
+    }
+    let msg = '';
+    let cls = '';
+    if (keys.brake) {
+      msg = 'Airbrake on (Shift): more drag';
+      cls = 'warn';
+    } else if (mode === 'campaign' && runway) {
+      const agl = py - runway.y;
+      if (px >= runway.x1 - 150 && px <= runway.x2 && agl > 20) {
+        msg = 'Approach: if you are too high, open the airbrake with Shift';
+        cls = 'warn';
+      } else if (px >= runway.x1 - 60 && px <= runway.x2 && agl <= 20) {
+        if (vy < -11) {
+          msg = 'Nose up (W/↑) for a softer landing';
+          cls = 'warn';
+        } else {
+          msg = 'Lined up with the runway';
+          cls = 'good';
+        }
+      } else if (px > runway.x2) {
+        msg = 'The runway is behind you. Shift + S brings you down quickly';
+        cls = 'warn';
+      }
+    }
+    if (msg) {
+      ui.flightCueText.textContent = msg;
+      ui.flightCue.className = cls;
+    } else {
+      ui.flightCue.classList.add('hidden');
+    }
+  }
+
+  /* ---------------- Drawing ---------------- */
+  function drawBackground() {
+    // Sky gradient
+    const grad = ctx.createLinearGradient(0, 0, 0, viewH);
+    grad.addColorStop(0, '#0b2545');
+    grad.addColorStop(0.38, '#1b6ca8');
+    grad.addColorStop(0.76, '#63b3ed');
+    grad.addColorStop(1, '#fce7b2');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Sun halo
+    const sunX = viewW * 0.78 - (cam.x * 0.02) % 120;
+    const sunY = viewH * 0.19;
+    const sg = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 150);
+    sg.addColorStop(0, 'rgba(255, 250, 210, 0.96)');
+    sg.addColorStop(0.28, 'rgba(253, 224, 71, 0.42)');
+    sg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 150, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Parallax clouds
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+    for (const c of clouds) {
+      const sx = ((c.x - cam.x * 0.12) % (viewW + 500) + (viewW + 500)) % (viewW + 500) - 250;
+      const sy = viewH * 0.44 - (c.y - 160) * 0.8;
+      const r = 24 * c.s;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.arc(sx + r * 0.9, sy - r * 0.25, r * 0.85, 0, Math.PI * 2);
+      ctx.arc(sx + r * 1.8, sy + r * 0.05, r * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Far snowy mountains, layer 1
+    drawMountainLayer(0.14, '#2c4f6e', '#dcebf7', 0.68, 120, 0.0028);
+    // Middle mountains, layer 2
+    drawMountainLayer(0.32, '#1d3c56', '#b8d4ea', 0.76, 85, 0.0046);
+  }
+
+  function drawMountainLayer(parallax, bodyCol, snowCol, baseFrac, amp, freq) {
+    ctx.beginPath();
+    ctx.moveTo(0, viewH);
+    const step = 18;
+    const pts = [];
+    for (let sx = 0; sx <= viewW + step; sx += step) {
+      const wx = sx + cam.x * parallax;
+      const h =
+        Math.abs(Math.sin(wx * freq)) * amp +
+        Math.sin(wx * freq * 2.3 + 1.1) * amp * 0.35 +
+        Math.cos(wx * freq * 0.7) * amp * 0.25;
+      const sy = viewH * baseFrac - h + (cam.y - 120) * parallax * 0.4;
+      pts.push([sx, sy]);
+      ctx.lineTo(sx, sy);
+    }
+    ctx.lineTo(viewW, viewH);
+    ctx.closePath();
+    ctx.fillStyle = bodyCol;
+    ctx.fill();
+
+    // Light snow line on the ridge
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      if (i === 0) ctx.moveTo(pts[i][0], pts[i][1]);
+      else ctx.lineTo(pts[i][0], pts[i][1]);
+    }
+    ctx.strokeStyle = snowCol;
+    ctx.globalAlpha = 0.26;
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawTerrainAndRunway() {
+    const [wxLeft] = screenToWorld(0, 0);
+    const [wxRight] = screenToWorld(viewW, 0);
+    const step = Math.max(6, (wxRight - wxLeft) / 140);
+
+    // Foreground terrain
+    ctx.beginPath();
+    ctx.moveTo(0, viewH);
+    for (let wx = wxLeft - step; wx <= wxRight + step; wx += step) {
+      const [sx, sy] = worldToScreen(wx, terrainY(wx));
+      ctx.lineTo(sx, sy);
+    }
+    ctx.lineTo(viewW, viewH);
+    ctx.closePath();
+    const tg = ctx.createLinearGradient(0, viewH * 0.65, 0, viewH);
+    tg.addColorStop(0, '#1e5245');
+    tg.addColorStop(0.5, '#133a32');
+    tg.addColorStop(1, '#091f1b');
+    ctx.fillStyle = tg;
+    ctx.fill();
+
+    // Top edge of the grass
+    ctx.beginPath();
+    let first = true;
+    for (let wx = wxLeft - step; wx <= wxRight + step; wx += step) {
+      const [sx, sy] = worldToScreen(wx, terrainY(wx));
+      if (first) { ctx.moveTo(sx, sy); first = false; } else ctx.lineTo(sx, sy);
+    }
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Runway
+    if (runway) {
+      const [rx1, ry] = worldToScreen(runway.x1, runway.y);
+      const [rx2] = worldToScreen(runway.x2, runway.y);
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(rx1, ry - 4, rx2 - rx1, 9);
+      // Stripes
+      ctx.strokeStyle = '#f8fafc';
+      ctx.setLineDash([12, 10]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(rx1 + 8, ry);
+      ctx.lineTo(rx2 - 8, ry);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Green landing lights
+      for (let i = 0; i <= 4; i++) {
+        const lx = rx1 + ((rx2 - rx1) * i) / 4;
+        ctx.fillStyle = '#34d399';
+        ctx.beginPath();
+        ctx.arc(lx, ry - 6, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Windsock
+      const fx = rx2 - 14;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(fx, ry);
+      ctx.lineTo(fx, ry - 26);
+      ctx.stroke();
+      const wave = Math.sin(performance.now() * 0.008) * 4;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(fx, ry - 26);
+      ctx.lineTo(fx + 18, ry - 23 + wave);
+      ctx.lineTo(fx + 18, ry - 18 + wave);
+      ctx.lineTo(fx, ry - 20);
+      ctx.closePath();
+      ctx.fill();
+      // Runway label
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RUNWAY', (rx1 + rx2) * 0.5, ry + 20);
+    }
+  }
+
+  function drawThermals(tSec) {
+    for (const th of worldThermals) {
+      const [sx1, syBot] = worldToScreen(th.x - th.w * 0.5, th.yMin);
+      const [sx2, syTop] = worldToScreen(th.x + th.w * 0.5, th.yMax);
+      const w = sx2 - sx1;
+      const g = ctx.createLinearGradient(0, syBot, 0, syTop);
+      g.addColorStop(0, 'rgba(253, 224, 71, 0.24)');
+      g.addColorStop(0.6, 'rgba(253, 224, 71, 0.11)');
+      g.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(sx1, syTop, w, syBot - syTop);
+
+      // Rising arrows
+      ctx.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const yOff = ((tSec * 48 + i * 65) % (th.yMax - th.yMin)) + th.yMin;
+        const [ax, ay] = worldToScreen(th.x + Math.sin(tSec * 2 + i) * 10, yOff);
+        ctx.beginPath();
+        ctx.moveTo(ax - 7, ay + 6);
+        ctx.lineTo(ax, ay - 4);
+        ctx.lineTo(ax + 7, ay + 6);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawRings(tSec) {
+    for (const r of worldRings) {
+      if (r.hit) continue;
+      const [sx, sy] = worldToScreen(r.x, r.y);
+      const sr = r.r * cam.zoom;
+      const pulse = 1 + Math.sin(tSec * 4 + r.pulse) * 0.06;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(pulse, pulse);
+      // Outer glow
+      ctx.strokeStyle = r.star ? 'rgba(56, 189, 248, 0.45)' : 'rgba(253, 224, 71, 0.42)';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, sr * 0.55, sr, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      // Main ring
+      ctx.strokeStyle = r.star ? '#7dd3fc' : '#fde047';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, sr * 0.55, sr, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      if (r.star) {
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = 'bold 16px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('★', 0, 1);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawTrajectoryPreview() {
+    if (phase !== 'aim' || previewPts.length < 2) return;
+    ctx.save();
+    // Preview: clear dashes up to 4.5 s, fading dashes from 4.5 to 9.0 s
+    const midIdx = Math.min(previewPts.length - 1, 112);
+    ctx.lineWidth = 2.2;
+    ctx.setLineDash([7, 7]);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.82)';
+    ctx.beginPath();
+    for (let i = 0; i <= midIdx; i++) {
+      const [sx, sy] = worldToScreen(previewPts[i][0], previewPts[i][1]);
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+
+    if (previewPts.length - 1 > midIdx) {
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.36)';
+      ctx.beginPath();
+      for (let i = midIdx; i < previewPts.length; i++) {
+        const [sx, sy] = worldToScreen(previewPts[i][0], previewPts[i][1]);
+        if (i === midIdx) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Mark the first apex of the preview with a thin ring
+    let apexIdx = 0;
+    for (let i = 1; i < previewPts.length; i++) {
+      if (previewPts[i][1] > previewPts[apexIdx][1]) apexIdx = i;
+    }
+    if (apexIdx > 4 && apexIdx < previewPts.length - 2) {
+      const [ax, ay] = worldToScreen(previewPts[apexIdx][0], previewPts[apexIdx][1]);
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.7)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(ax, ay, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Tip of the velocity arrow
+    const [gx, gy] = getPos(glider);
+    const [s0x, s0y] = worldToScreen(gx, gy);
+    const tipLen = Math.min(130, aimVec.v * 2.1);
+    const tx = s0x + Math.cos(aimVec.rad) * tipLen;
+    const ty = s0y - Math.sin(aimVec.rad) * tipLen;
+    ctx.strokeStyle = '#fde047';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(s0x, s0y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(tx, ty, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRunwayIndicator() {
+    if (mode !== 'campaign' || phase !== 'flying' || !runway || !glider) return;
+    const rwMid = 0.5 * (runway.x1 + runway.x2);
+    const [rx, ry] = worldToScreen(rwMid, runway.y);
+    if (rx >= 40 && rx <= viewW - 40) return; // The runway is on screen
+    const isRight = rx > viewW - 40;
+    const [gx] = getPos(glider);
+    const dist = Math.round(Math.abs(rwMid - gx));
+    const ix = isRight ? viewW - 76 : 76;
+    const iy = Math.max(96, Math.min(viewH - 70, ry));
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 28, 46, 0.86)';
+    ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(ix - 66, iy - 15, 132, 30, 15);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#a7f3d0';
+    ctx.font = 'bold 12px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isRight ? `RUNWAY → ${dist} m` : `← ${dist} m RUNWAY`, ix, iy + 0.5);
+    ctx.restore();
+  }
+
+  function drawTrail(trail, colorBase, isGhost = false) {
+    if (trail.length < 2) return;
+    ctx.save();
+    ctx.lineWidth = isGhost ? 2.2 : 3.4;
+    if (isGhost) ctx.setLineDash([5, 5]);
+    for (let i = 1; i < trail.length; i++) {
+      const a = trail[i - 1], b = trail[i];
+      const [x1, y1] = worldToScreen(a.x, a.y);
+      const [x2, y2] = worldToScreen(b.x, b.y);
+      const alpha = (i / trail.length) * (isGhost ? 0.6 : 0.88);
+      if (isGhost) {
+        ctx.strokeStyle = `rgba(248, 113, 113, ${alpha})`;
+      } else {
+        const sp = b.v || 25;
+        ctx.strokeStyle = sp > 48
+          ? `rgba(253, 224, 71, ${alpha})`
+          : sp < 8
+            ? `rgba(248, 113, 113, ${alpha})`
+            : `rgba(125, 211, 252, ${alpha})`;
+      }
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  function drawGliderSprite(wx, wy, ang, alpha = 1, isGhost = false) {
+    const [sx, sy] = worldToScreen(wx, wy);
+    ctx.save();
+    ctx.translate(sx, sy);
+    ctx.rotate(-ang);
+    ctx.globalAlpha = alpha;
+    const sc = Math.max(0.85, Math.min(1.35, cam.zoom * 0.72));
+    ctx.scale(sc, sc);
+
+    // ASK 21 silhouette (thin fuselage + T-tail + long wing)
+    ctx.fillStyle = isGhost ? '#ef4444' : '#f8fafc';
+    ctx.strokeStyle = isGhost ? '#fecaca' : '#0f4c75';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(22, 0);
+    ctx.quadraticCurveTo(14, -4.5, 4, -4);
+    ctx.lineTo(-14, -2);
+    ctx.lineTo(-20, -10); // T-tail
+    ctx.lineTo(-23, -10);
+    ctx.lineTo(-20, 1.5);
+    ctx.lineTo(-10, 2.5);
+    ctx.quadraticCurveTo(8, 5, 22, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Wing highlight
+    ctx.strokeStyle = isGhost ? '#fca5a5' : '#0ea5e9';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(3, -1);
+    ctx.lineTo(-9, -6);
+    ctx.stroke();
+
+    // Airbrake (Schempp-Hirth panels)
+    if (!isGhost && phase === 'flying' && keys.brake) {
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(-3, -8.5, 4, 4.5);
+      ctx.fillRect(-3, 2.5, 4, 4);
+    }
+
+    // Canopy
+    if (!isGhost) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.ellipse(9, -1.7, 5, 2.1, -0.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawParticlesAndPopups(dt) {
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      const [sx, sy] = worldToScreen(p.x, p.y);
+      ctx.globalAlpha = p.life / p.maxLife;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(sx, sy, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for (let i = popups.length - 1; i >= 0; i--) {
+      const p = popups[i];
+      p.life -= dt;
+      if (p.life <= 0) { popups.splice(i, 1); continue; }
+      p.y += 22 * dt;
+      const [sx, sy] = worldToScreen(p.x, p.y);
+      const t = p.life / p.maxLife;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, t * 1.4);
+      ctx.font = '900 16px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#071929';
+      ctx.fillText(p.text, sx + 1.5, sy + 1.5);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, sx, sy);
+      ctx.restore();
+    }
+  }
+
+  /* ---------------- Sandbox: spiral map ---------------- */
+  function drawSpiralMap() {
+    const w = spiralCanvas.width, h = spiralCanvas.height;
+    sctx.clearRect(0, 0, w, h);
+    sctx.fillStyle = '#071929';
+    sctx.fillRect(0, 0, w, h);
+
+    const vxMin = -70, vxMax = 75, vyMin = -60, vyMax = 60;
+    const tx = vx => ((vx - vxMin) / (vxMax - vxMin)) * w;
+    const ty = vy => h - ((vy - vyMin) / (vyMax - vyMin)) * h;
+
+    // Axes
+    sctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    sctx.lineWidth = 1;
+    sctx.beginPath();
+    sctx.moveTo(0, ty(0)); sctx.lineTo(w, ty(0));
+    sctx.moveTo(tx(0), 0); sctx.lineTo(tx(0), h);
+    sctx.stroke();
+
+    // Backward spiral
+    sctx.strokeStyle = '#38bdf8';
+    sctx.lineWidth = 2;
+    sctx.beginPath();
+    spiralPts.forEach(([vx, vy], i) => {
+      if (i === 0) sctx.moveTo(tx(vx), ty(vy));
+      else sctx.lineTo(tx(vx), ty(vy));
+    });
+    sctx.stroke();
+
+    // Singular point at zero speed
+    sctx.fillStyle = '#fde047';
+    sctx.beginPath();
+    sctx.arc(tx(0), ty(0), 4, 0, Math.PI * 2);
+    sctx.fill();
+
+    // Selected starting point
+    const avx = aimVec.v * Math.cos(aimVec.rad);
+    const avy = aimVec.v * Math.sin(aimVec.rad);
+    sctx.fillStyle = '#ef4444';
+    sctx.beginPath();
+    sctx.arc(tx(avx), ty(avy), 5, 0, Math.PI * 2);
+    sctx.fill();
+    sctx.strokeStyle = '#fff';
+    sctx.lineWidth = 1.4;
+    sctx.stroke();
+
+    sctx.fillStyle = '#cbd5e1';
+    sctx.font = '10px Segoe UI';
+    sctx.fillText('v_x (m/s)', w - 48, ty(0) - 5);
+    sctx.fillText('v_y', tx(0) + 4, 11);
+  }
+
+  spiralCanvas.addEventListener('click', e => {
+    if (mode !== 'sandbox') return;
+    resetFXAndControls();
+    phase = 'aim';
+    cam = { x: 120, y: 145, zoom: Math.min(viewW / 860, 1.55) };
+    const rect = spiralCanvas.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    const vx = -70 + nx * 145;
+    const vy = 60 - ny * 120;
+    const v = Math.max(8, Math.min(72, Math.hypot(vx, vy)));
+    aimVec = { v, rad: Math.atan2(vy, vx) };
+    resetGlider(0, 140, v * Math.cos(aimVec.rad), v * Math.sin(aimVec.rad));
+    computePreview();
+    updateAimHint();
+    drawSpiralMap();
+    launchNow();
+  });
+
+  /* ---------------- Main loop ---------------- */
+  let lastT = performance.now();
+  function frame(now) {
+    const rawDt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    if (now >= hitStopUntil) timeScale = 1.0;
+    const dt = rawDt * timeScale;
+
+    // Move the clouds
+    for (const c of clouds) c.x += c.sp * rawDt;
+
+    if (mode !== 'menu' && glider) {
+      stepPhysics(dt);
+
+      // Smooth camera (look-ahead + speed-based zoom)
+      const [px, py] = getPos(glider);
+      const [vx, vy] = getVel(glider);
+      if (phase === 'flying') {
+        const targetX = px + Math.max(-40, vx * 1.4);
+        const targetY = Math.max(78, py + vy * 0.45 + 14);
+        const targetZoom = Math.max(0.95, Math.min(1.65, 1.52 - Math.max(0, py - 180) * 0.0022));
+        cam.x += (targetX - cam.x) * Math.min(1, rawDt * 4.5);
+        cam.y += (targetY - cam.y) * Math.min(1, rawDt * 4.5);
+        cam.zoom += (targetZoom - cam.zoom) * Math.min(1, rawDt * 2.5);
+      }
+    }
+
+    // Screen shake (decays in real time)
+    let sx = 0, sy = 0, sr = 0;
+    if (trauma > 0) {
+      trauma = Math.max(0, trauma - 1.6 * rawDt);
+      const sh = trauma * trauma * shakeStrength;
+      shakeTime += rawDt * 34;
+      sx = 12 * sh * Math.sin(shakeTime * 1.7);
+      sy = 9 * sh * Math.sin(shakeTime * 2.3);
+      sr = 0.012 * sh * Math.sin(shakeTime * 1.1);
+    }
+
+    ctx.save();
+    ctx.translate(viewW * 0.5 + sx, viewH * 0.5 + sy);
+    ctx.rotate(sr);
+    ctx.translate(-viewW * 0.5, -viewH * 0.5);
+
+    drawBackground();
+    if (mode !== 'menu' && glider) {
+      drawThermals(now * 0.001);
+      drawTerrainAndRunway();
+      drawRings(now * 0.001);
+      drawTrajectoryPreview();
+      if (showGhost && ghost && phase === 'flying') {
+        drawTrail(ghost.trail, '#ef4444', true);
+        if (!ghost.dead) {
+          const gpx = ghost.pitchMode ? ghost.s[4] : ghost.s[2];
+          const gpy = ghost.pitchMode ? ghost.s[5] : ghost.s[3];
+          const gAng = ghost.pitchMode ? ghost.s[2] : Math.atan2(ghost.s[1], ghost.s[0]);
+          drawGliderSprite(gpx, gpy, gAng, 0.52, true);
+        }
+      }
+      drawTrail(glider.trail, '#38bdf8', false);
+      const [px, py] = getPos(glider);
+      drawGliderSprite(px, py, getNoseAngle(glider), 1, false);
+      drawParticlesAndPopups(rawDt);
+      drawRunwayIndicator();
+    } else {
+      // Demo glider behind the menu
+      const tx = viewW * 0.5 + Math.sin(now * 0.0007) * 180;
+      const ty = viewH * 0.36 + Math.sin(now * 0.0014) * 34;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(125,211,252,0.4)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i < 40; i++) {
+        const dt2 = now * 0.0007 - i * 0.035;
+        const dx = viewW * 0.5 + Math.sin(dt2) * 180;
+        const dy = viewH * 0.36 + Math.sin(dt2 * 2) * 34;
+        if (i === 0) ctx.moveTo(dx, dy); else ctx.lineTo(dx, dy);
+      }
+      ctx.stroke();
+      ctx.restore();
+      const [wx, wy] = screenToWorld(tx, ty);
+      drawGliderSprite(wx, wy, -Math.cos(now * 0.0014) * 0.25, 0.9, false);
+    }
+
+    ctx.restore();
+    if (mode !== 'menu' && glider && glider.pitchMode && glider.dipSpeeds.length >= 2) {
+      drawPoincareInset(glider.dipSpeeds);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function drawPoincareInset(dips) {
+    const size = 122;
+    const x0 = 16;
+    const y0 = viewH - size - (ui.touchControls.classList.contains('hidden') ? 22 : 108);
+    const pad = 18;
+    const inner = size - pad - 10;
+
+    let lo = Math.min(...dips) - 3;
+    let hi = Math.max(...dips) + 3;
+    if (hi - lo < 10) {
+      const mid = 0.5 * (lo + hi);
+      lo = mid - 5;
+      hi = mid + 5;
+    }
+    const mapX = v => x0 + pad + ((v - lo) / (hi - lo)) * inner;
+    const mapY = v => y0 + size - pad - ((v - lo) / (hi - lo)) * inner;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 20, 34, 0.84)';
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(x0, y0, size, size, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#bae6fd';
+    ctx.font = '600 9.0px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`Poincaré (n=${dips.length})`, x0 + 10, y0 + 13);
+
+    // Axis labels (v_k and v_{k+1})
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.72)';
+    ctx.font = '600 7.8px system-ui, -apple-system, sans-serif';
+    ctx.fillText('v_k', x0 + pad + inner * 0.44, y0 + size - 4);
+    ctx.save();
+    ctx.translate(x0 + 10, y0 + pad + inner * 0.62);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('v_{k+1}', 0, 0);
+    ctx.restore();
+
+    // Period-1 diagonal
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.setLineDash([3, 3]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0 + pad, y0 + size - pad);
+    ctx.lineTo(x0 + pad + inner, y0 + size - pad - inner);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Pairs (v_k, v_{k+1})
+    for (let i = 0; i < dips.length - 1; i++) {
+      const alpha = 0.35 + 0.65 * ((i + 1) / Math.max(1, dips.length - 1));
+      ctx.fillStyle = i === dips.length - 2 ? `rgba(253, 224, 71, ${alpha})` : `rgba(56, 189, 248, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(mapX(dips[i]), mapY(dips[i + 1]), i === dips.length - 2 ? 3.2 : 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(203, 213, 225, 0.75)';
+    ctx.font = '7.8px system-ui, -apple-system, sans-serif';
+    ctx.fillText(`${lo.toFixed(0)}`, x0 + pad - 2, y0 + size - 4);
+    ctx.fillText(`${hi.toFixed(0)}`, x0 + size - 22, y0 + size - 4);
+    ctx.restore();
+  }
+
+  /* ---------------- Drag and release to launch ---------------- */
+  canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch' && !isTouchMode) {
+      isTouchMode = true;
+      syncTouchVisibility();
+    }
+    if (mode === 'menu' || phase !== 'aim') return;
+    sfx.unlock();
+    isDragging = true;
+    updateDrag(e.clientX, e.clientY);
+  });
+  window.addEventListener('pointermove', e => {
+    if (!isDragging || phase !== 'aim') return;
+    updateDrag(e.clientX, e.clientY);
+  });
+  window.addEventListener('pointerup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    if (phase === 'aim') launchNow();
+  });
+  window.addEventListener('pointercancel', resetInputs);
+  window.addEventListener('blur', resetInputs);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) resetInputs();
+  });
+
+  function bindTouchControl(btn, keyName) {
+    const start = e => {
+      e.preventDefault();
+      e.stopPropagation();
+      sfx.unlock();
+      isTouchMode = true;
+      keys[keyName] = true;
+      btn.classList.add('active');
+    };
+    const end = e => {
+      e.preventDefault();
+      keys[keyName] = false;
+      btn.classList.remove('active');
+    };
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('pointerup', end);
+    btn.addEventListener('pointercancel', end);
+    btn.addEventListener('pointerleave', end);
+  }
+  bindTouchControl(ui.btnTouchUp, 'up');
+  bindTouchControl(ui.btnTouchDown, 'down');
+  bindTouchControl(ui.btnTouchBrake, 'brake');
+
+  function updateDrag(clientX, clientY) {
+    if (!glider) return;
+    const [gx, gy] = getPos(glider);
+    const [sx, sy] = worldToScreen(gx, gy);
+    const dx = clientX - sx;
+    const dy = sy - clientY; // up is positive
+    const dist = Math.hypot(dx, dy);
+    if (dist < 6) return;
+    // Pulled forward: aim that way; pulled back: aim the opposite way, like a slingshot
+    const fx = dx >= -10 ? dx : -dx;
+    const fy = dx >= -10 ? dy : -dy;
+    const v = Math.max(18, Math.min(72, dist * 0.34));
+    const rad = Math.max(-0.55, Math.min(0.85, Math.atan2(fy, Math.max(8, fx))));
+    aimVec = { v, rad };
+    computePreview();
+    updateAimHint();
+    if (mode === 'sandbox') drawSpiralMap();
+  }
+
+  /* ---------------- Keyboard and buttons ---------------- */
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || k === 'arrowup') { keys.up = true; e.preventDefault(); }
+    if (k === 's' || k === 'arrowdown') { keys.down = true; e.preventDefault(); }
+    if (k === 'shift') keys.brake = true;
+    if (e.repeat) return;
+    if (k === 'r' && mode !== 'menu') restartCurrent();
+    if (k === 'g') toggleGhost();
+    if (k === 'e') toggleEulerStep();
+    if (k === 'm') toggleMute();
+    if (k === ' ' && phase === 'aim' && mode !== 'menu') { e.preventDefault(); launchNow(); }
+  });
+  window.addEventListener('keyup', e => {
+    const k = e.key.toLowerCase();
+    if (k === 'w' || k === 'arrowup') keys.up = false;
+    if (k === 's' || k === 'arrowdown') keys.down = false;
+    if (k === 'shift') keys.brake = false;
+  });
+
+  function restartCurrent() {
+    if (mode === 'campaign') startCampaign(missionIdx);
+    else if (mode === 'endless') startEndless();
+    else if (mode === 'sandbox') startSandbox();
+  }
+  function toggleGhost() {
+    showGhost = !showGhost;
+    ui.btnGhost.classList.toggle('active', showGhost);
+  }
+  function toggleEulerStep() {
+    eulerFair = !eulerFair;
+    ui.btnEulerStep.classList.toggle('fair', eulerFair);
+    ui.btnEulerStep.textContent = eulerFair ? 'E: Δt 1/120 s' : 'E: Δt 0.05 s';
+    if (mode !== 'menu' && phase === 'flying') {
+      restartCurrent();
+      const [rx, ry] = getPos(glider);
+      addPopup(
+        rx,
+        ry + 28,
+        eulerFair ? 'Euler with Δt = 1/120 s, restarted' : 'Euler with Δt = 0.05 s, restarted',
+        '#bae6fd'
+      );
+    }
+  }
+  function toggleMute() {
+    sfx.muted = !sfx.muted;
+    if (sfx.muted) sfx.setWind(0, false);
+    ui.btnMute.textContent = sfx.muted ? '🔇' : '🔊';
+  }
+
+  ui.btnGhost.classList.toggle('active', showGhost);
+  ui.btnGhost.onclick = toggleGhost;
+  ui.btnEulerStep.onclick = toggleEulerStep;
+  ui.btnShake.onclick = () => {
+    shakeStrength = shakeStrength > 0 ? 0 : 1.0;
+    ui.btnShake.classList.toggle('soft', shakeStrength === 0);
+    ui.btnShake.textContent = shakeStrength > 0 ? 'Shake' : 'Shake: off';
+  };
+  ui.btnMute.onclick = toggleMute;
+  ui.btnRestart.onclick = restartCurrent;
+  ui.btnMenu.onclick = showMenu;
+  $('startCampaign').onclick = () => startCampaign(0);
+  $('startEndless').onclick = startEndless;
+  $('startSandbox').onclick = startSandbox;
+  ui.resNext.onclick = () => startCampaign(Math.min(MISSIONS.length - 1, missionIdx + 1));
+  ui.resRetry.onclick = restartCurrent;
+  ui.resMenu.onclick = showMenu;
+
+  ui.sbLD.addEventListener('input', () => {
+    if (phase === 'flying') return;
+    curLD = parseInt(ui.sbLD.value, 10);
+    ui.sbLDVal.textContent = curLD;
+    curAero = AERO.make(curLD);
+    spiralPts = computeBackwardSpiral(curLD);
+    computePreview();
+    updateAimHint();
+    updateGoalHUD();
+    drawSpiralMap();
+  });
+  ui.sbPitchToggle.addEventListener('change', () => {
+    if (phase === 'flying') return;
+    pitchMode = ui.sbPitchToggle.checked;
+    ui.sbOmega.disabled = !pitchMode;
+    ui.sbOmegaRow.classList.toggle('disabled', !pitchMode);
+    if (phase === 'aim') {
+      resetGlider(0, 140, aimVec.v * Math.cos(aimVec.rad), aimVec.v * Math.sin(aimVec.rad));
+      computePreview();
+    }
+    updateAimHint();
+    updateGoalHUD();
+  });
+  ui.sbOmega.addEventListener('input', () => {
+    if (phase === 'flying') return;
+    curOmega = parseInt(ui.sbOmega.value, 10);
+    ui.sbOmegaVal.textContent = curOmega;
+    if (phase === 'aim') computePreview();
+    updateAimHint();
+    updateGoalHUD();
+  });
+
+  showMenu();
+  requestAnimationFrame(frame);
+})();
+  </script>
+</body>
+</html>

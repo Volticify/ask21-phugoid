@@ -1,0 +1,5 @@
+L/D =    8: boundaries [50.76] m/s; first order [50.4  64.59 78.78 92.97]
+L/D =   15: boundaries [47.18 59.66 81.23] m/s; first order [47.09 54.66 62.22 69.79]
+L/D =   34: boundaries [44.99 49.06 54.19 60.74] m/s; first order [44.97 48.31 51.65 54.99]
+L/D =  100: boundaries [43.87 45.08 46.38 47.77] m/s; first order [43.87 45.   46.14 47.28]
+figure: figures/exp9b_drag_free_limit.png

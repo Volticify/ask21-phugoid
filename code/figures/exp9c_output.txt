@@ -1,0 +1,6 @@
+L/D = 34, θ0 = 0, v0 = 30–80 m/s (1001 starts)
+  v_s = 10.0 m/s: band of the first boundary 38.60–80.00 m/s (end of the scan); v_min < v_s for 100% of the v0 above √3·v_t
+  v_s = 15.0 m/s: band of the first boundary 34.65–80.00 m/s (end of the scan); v_min < v_s for 100% of the v0 above √3·v_t
+  v_s = 20.0 m/s: band of the first boundary 30.10–80.00 m/s (end of the scan); v_min < v_s for 100% of the v0 above √3·v_t
+  near the first boundary v_min ≈ 1.822·|v0 − v_b|
+figure: figures/exp9c_stall_bands.png

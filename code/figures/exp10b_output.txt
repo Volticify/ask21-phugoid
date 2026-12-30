@@ -1,0 +1,24 @@
+Experiment 10b: polar form with Sundman time, first boundary v_b = 44.988344074 m/s
+  method               0.05     0.02     0.01    0.005    0.002    0.001   0.0005   0.0002   slope  (expected)
+  Euler                 nan      nan      nan      nan  5.6e-01  3.2e-01  1.8e-01  5.6e-02   0.99  (1)
+  Modified Euler        nan  5.6e-01  1.0e-01  3.2e-02  3.2e-03  1.0e-03  1.8e-04  3.2e-05   2.12  (2)
+  RK4               3.2e-01  5.6e-03  3.2e-04  1.8e-05  5.6e-07  3.2e-08  1.8e-09  1.0e-09   4.09  (4)
+
+  δ = 1e-04 m/s: f calls needed to resolve it (up to t = 12 s; ≈: extrapolated from the curve):
+    Euler            ≈8,581,201 f (Δs ≈ 3.08e-07)
+    Modified Euler   Δs = 0.0002: 28,086 f
+    RK4              Δs = 0.005: 2,224 f
+  s corresponding to t = 12 s (δ = 1e-4): 2.746 s²/m
+
+RK4, same test: (f calls, smallest δ resolved)
+  Cartesian Δt: 0.2→3.2e-05, 0.1→1.0e-06, 0.05→5.6e-07, 0.02→5.6e-09, 0.01→5.6e-09, 0.005→3.2e-09, 0.002→1.0e-09, 0.001→1.0e-09, 0.0005→1.0e-09
+  Polar Δt:     0.2→5.6e-01, 0.1→1.0e-01, 0.05→1.0e-01, 0.02→3.2e-02, 0.01→1.8e-02, 0.005→1.0e-02, 0.002→5.6e-03, 0.001→1.0e-03, 0.0005→5.6e-04
+  Cartesian  δ ∝ f^-2.54   (240, 3.2e-05), (480, 1.0e-06), (960, 5.6e-07), (2,400, 5.6e-09), (4,800, 5.6e-09), (9,600, 3.2e-09)
+  polar      δ ∝ f^-1.06   (240, 5.6e-01), (480, 1.0e-01), (960, 1.0e-01), (2,400, 3.2e-02), (4,800, 1.8e-02), (9,600, 1.0e-02), (24,000, 5.6e-03), (48,000, 1.0e-03), (96,000, 5.6e-04)
+  Sundman    δ ∝ f^-3.26   (116, 3.2e-01), (504, 5.6e-03), (1,164, 3.2e-04), (2,764, 1.8e-05), (7,984, 5.6e-07), (18,412, 3.2e-08), (41,824, 1.8e-09)
+  δ = 1e-04: f (from the curve): Cartesian ≈104, polar ≈603,124, Sundman ≈1,571
+  δ = 1e-06: f (from the curve): Cartesian ≈636, polar ≈46,736,492, Sundman ≈6,464
+  δ = 1e-08: f (from the curve): Cartesian ≈3,905, polar ≈3,621,639,917, Sundman ≈26,587
+  δ = 1e-10: f (from the curve): Cartesian ≈23,970, polar ≈280,643,133,646, Sundman ≈109,356
+  Where Sundman overtakes Cartesian (crossing of the curves): f ≈ 2.33e+07, δ ≈ 2.6e-18 m/s
+figure: figures/exp10b_sundman.png
